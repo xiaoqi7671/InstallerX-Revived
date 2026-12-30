@@ -52,16 +52,16 @@ object IntentRedirector {
     private const val ACTION_UNINSTALL_PACKAGE = Intent.ACTION_UNINSTALL_PACKAGE
     private const val ACTION_DELETE = Intent.ACTION_DELETE
 
-    fun redirect(intent: Intent, tag: String = TAG) {
+    fun redirect(intent: Intent, tag: String = TAG, forResult: Boolean = false) {
         try {
-            applyRedirection(intent)
+            applyRedirection(intent, forResult)
             logRedirection(intent, tag)
         } catch (e: Exception) {
             XposedLog.e(tag, "Redirect intent error: ${e.message}", e)
         }
     }
 
-    private fun applyRedirection(intent: Intent) {
+    private fun applyRedirection(intent: Intent, forResult: Boolean) {
         val isUninstall = intent.action == ACTION_DELETE || intent.action == ACTION_UNINSTALL_PACKAGE
         val targetPackage = getTargetPackageForIntent(intent)
         // Normalize before resolving candidates: INSTALL_PACKAGE is converted to VIEW.
@@ -90,11 +90,17 @@ object IntentRedirector {
                     }
                 }
             }
-            intent.addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
+            // NEW_TASK/CLEAR_TOP make startActivityForResult return RESULT_CANCELED instead of
+            // delivering the target Activity's result. Only add task flags for plain starts.
+            if (forResult) {
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } else {
+                intent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
         } else if (isUninstall) {
             intent.component = null
             intent.`package` = null

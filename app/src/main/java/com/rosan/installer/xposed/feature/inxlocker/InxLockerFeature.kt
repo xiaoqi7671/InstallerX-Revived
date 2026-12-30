@@ -83,7 +83,9 @@ class InxLockerFeature : XposedFeature {
             hooks += hookSpec("act_start_for_result", method) { chain ->
                 runCatching {
                     val intent = chain.getArg(0) as? Intent
-                    if (intent != null) handleIntentIfNeeded(intent, "Activity.startActivityForResult")
+                    if (intent != null) {
+                        handleIntentIfNeeded(intent, "Activity.startActivityForResult", forResult = true)
+                    }
                 }
                 chain.proceed()
             }
@@ -117,7 +119,11 @@ class InxLockerFeature : XposedFeature {
                             val intent = requestObject?.let { request ->
                                 findField(request.javaClass, "intent")?.get(request) as? Intent
                             }
-                            handleIntentIfNeeded(intent, "ActivityStarter.execute") {
+                            handleIntentIfNeeded(
+                                intent,
+                                "ActivityStarter.execute",
+                                forResult = isRequestForResult(requestObject),
+                            ) {
                                 if (requestObject != null && intent != null) {
                                     findField(requestObject.javaClass, "intent")?.set(requestObject, intent)
                                 }
@@ -282,6 +288,7 @@ class InxLockerFeature : XposedFeature {
     private fun handleIntentIfNeeded(
         intent: Intent?,
         source: String,
+        forResult: Boolean = false,
         onRedirect: (() -> Unit)? = null,
     ) {
         if (intent == null) return
@@ -293,7 +300,7 @@ class InxLockerFeature : XposedFeature {
         }
         when (IntentAnalyzer.analyze(intent)) {
             is IntentAnalyzer.Result.ShouldRedirect -> {
-                IntentRedirector.redirect(intent, TAG)
+                IntentRedirector.redirect(intent, TAG, forResult = forResult)
                 onRedirect?.invoke()
             }
 
@@ -301,6 +308,16 @@ class InxLockerFeature : XposedFeature {
                 XposedLog.i(TAG, "$source: Intent does not need redirect")
             }
         }
+    }
+
+    private fun isRequestForResult(requestObject: Any?): Boolean {
+        if (requestObject == null) return false
+        return runCatching {
+            val clazz = requestObject.javaClass
+            findField(clazz, "resultTo")?.get(requestObject)?.let { return@runCatching true }
+            val requestCode = findField(clazz, "requestCode")?.get(requestObject) as? Int
+            requestCode != null && requestCode >= 0
+        }.getOrDefault(false)
     }
 
     private fun findField(clazz: Class<*>, name: String): Field? {
