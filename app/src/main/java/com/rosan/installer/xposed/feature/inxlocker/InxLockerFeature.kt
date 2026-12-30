@@ -112,6 +112,7 @@ class InxLockerFeature : XposedFeature {
                 listOf(
                     hookSpec("starter_execute", method) { chain ->
                         try {
+                            PrefsProvider.markSystemServerHookActiveIfNeeded()
                             val thisObj = chain.thisObject
                             val requestObject = thisObj?.let {
                                 findField(it.javaClass, "mRequest")?.get(it)
@@ -142,6 +143,7 @@ class InxLockerFeature : XposedFeature {
                 listOf(
                     hookSpec("starter_may_wait", method) { chain ->
                         try {
+                            PrefsProvider.markSystemServerHookActiveIfNeeded()
                             val args = chain.args
                             val idx = args.indexOfFirst { it is Intent }
                             if (idx != -1) {

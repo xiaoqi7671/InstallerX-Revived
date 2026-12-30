@@ -40,6 +40,7 @@ class XposedModuleHost : XposedModule() {
                 feature.collectSystemServerHooks(context, param.classLoader)
             },
         )
+        PrefsProvider.markSystemServerHookActiveIfNeeded()
     }
 
     override fun onPackageReady(param: PackageReadyParam) {
@@ -82,6 +83,9 @@ class XposedModuleHost : XposedModule() {
             }
         }
         reconcileHooks(specs, param.oldHookHandles)
+        if (param.isSystemServer) {
+            PrefsProvider.markSystemServerHookActiveIfNeeded()
+        }
         XposedLog.i(TAG, "Hot reloaded ${specs.size} hook(s), isSystemServer=${param.isSystemServer}")
     }
 

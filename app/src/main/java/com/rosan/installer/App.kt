@@ -17,7 +17,7 @@ class App : Application() {
     override fun onCreate() {
         CrashHandler.init()
         super.onCreate()
-        XposedClient.init()
+        XposedClient.init(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             HiddenApiBypass.addHiddenApiExemptions("")

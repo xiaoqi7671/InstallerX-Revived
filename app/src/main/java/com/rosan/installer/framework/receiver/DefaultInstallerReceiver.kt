@@ -99,7 +99,7 @@ class DefaultInstallerReceiver :
 
         // Mirrors the guard on the in-app buttons: once a third-party Xposed module is declared as
         // forcing the takeover, there is nothing left for the app to lock or unlock.
-        if (prefs.userSetLSPosedActive || XposedClient.isModuleActiveNow()) {
+        if (prefs.userSetLSPosedActive || XposedClient.isInxLockerEffectiveNow()) {
             Timber.i("Xposed module manages the default installer; ignoring the request.")
             context.toastOnMain(context.getString(R.string.default_installer_lsposed_managed))
             return

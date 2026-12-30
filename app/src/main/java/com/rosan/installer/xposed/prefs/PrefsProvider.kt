@@ -25,6 +25,7 @@ object PrefsProvider {
     const val KEY_INTERCEPT_SESSION_INSTALL = "intercept_session_install"
     const val KEY_FIX_PERMISSIONS = "fix_permissions"
     const val KEY_BYPASS_COLOROS_ADB_INTERCEPT = "bypass_coloros_adb_intercept"
+    const val KEY_SYSTEM_SERVER_BOOT_COUNT = "system_server_boot_count"
 
     private const val TAG = "PrefsProvider"
 
@@ -35,6 +36,9 @@ object PrefsProvider {
 
     @Volatile
     private var moduleActive = false
+
+    @Volatile
+    private var systemServerHooked = false
 
     private val changeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         key?.let {
@@ -68,6 +72,34 @@ object PrefsProvider {
 
     fun isDebugLogEnabled(): Boolean = getBoolean(KEY_ENABLE_DEBUG_LOG, false)
 
+    /**
+     * Written only by the system_server hook process once per boot. The app side compares this
+     * boot count with the current boot to tell "module connected" apart from "actually hooked in
+     * system_server".
+     */
+    fun markSystemServerHookActiveIfNeeded() {
+        if (systemServerHooked) return
+        val bootCount = readSystemServerBootCount()
+        if (bootCount < 0) return
+        systemServerHooked = true
+        prefs?.edit()?.putInt(KEY_SYSTEM_SERVER_BOOT_COUNT, bootCount)?.apply()
+        cache[KEY_SYSTEM_SERVER_BOOT_COUNT] = bootCount
+        notifyChanged()
+    }
+
+    private fun readSystemServerBootCount(): Int = runCatching {
+        val activityThreadClass = Class.forName("android.app.ActivityThread")
+        val current = activityThreadClass.getMethod("currentActivityThread").invoke(null)
+            ?: return@runCatching -1
+        val context = activityThreadClass.getMethod("getSystemContext").invoke(current) as? android.content.Context
+            ?: return@runCatching -1
+        android.provider.Settings.Global.getInt(
+            context.contentResolver,
+            android.provider.Settings.Global.BOOT_COUNT,
+            -1,
+        )
+    }.getOrDefault(-1)
+
     fun init(hookPrefs: SharedPreferences) {
         prefs?.unregisterOnSharedPreferenceChangeListener(changeListener)
         prefs = hookPrefs
@@ -95,6 +127,10 @@ object PrefsProvider {
 
     fun getBoolean(key: String, defValue: Boolean = false): Boolean {
         return cache[key] as? Boolean ?: defValue
+    }
+
+    fun getInt(key: String, defValue: Int = -1): Int {
+        return cache[key] as? Int ?: defValue
     }
 
     fun getStringSet(key: String, defValue: Set<String> = emptySet()): Set<String> {
@@ -134,6 +170,7 @@ object PrefsProvider {
         prefs = null
         cache.clear()
         moduleActive = false
+        systemServerHooked = false
         notifyChanged()
     }
 }

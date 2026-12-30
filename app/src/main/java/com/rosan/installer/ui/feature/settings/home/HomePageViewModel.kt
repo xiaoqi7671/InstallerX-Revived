@@ -77,10 +77,10 @@ class HomePageViewModel(
         appSettingsRepo.preferencesFlow,
         capabilityStateFlow,
         refreshFlow,
-        XposedClient.moduleActive,
-    ) { prefs, caps, _, xposedModuleActive ->
+        XposedClient.inxLockerEffective,
+    ) { prefs, caps, _, xposedInxLockerEffective ->
 
-        val effectiveLSPosedActive = prefs.userSetLSPosedActive || xposedModuleActive
+        val effectiveLSPosedActive = prefs.userSetLSPosedActive || xposedInxLockerEffective
 
         // Sync user preference with capability provider
         capabilityProvider.isLSPosedActive = effectiveLSPosedActive
@@ -160,7 +160,7 @@ class HomePageViewModel(
             is HomePageViewAction.ChangeUserSetLSPosedActive -> viewModelScope.launch {
                 // While the built-in Xposed module is active it manages the default installer
                 // path; a manual off toggle cannot take effect and would only confuse the state.
-                if (XposedClient.isModuleActiveNow()) return@launch
+                if (XposedClient.isInxLockerEffectiveNow()) return@launch
                 updateSetting(
                     BooleanSetting.UserSetLSPosedActive,
                     action.active,
