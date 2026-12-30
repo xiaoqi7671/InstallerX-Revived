@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -63,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -77,6 +79,7 @@ class InstallerActivity :
         const val KEY_CONFIRM_CALLER_UID = "confirm_caller_uid"
         const val KEY_ACTIVE_REQUEST_ID = "active_foreground_request_id"
         const val EXTRA_PACKAGE_NAME = "package_name"
+        const val STARTUP_STALL_TIMEOUT_MS = 15_000L
     }
 
     private val appSettingsRepo by inject<AppSettingsRepository>()
@@ -92,6 +95,9 @@ class InstallerActivity :
 
     private var latestProgress: ProgressEntity = ProgressEntity.Ready
     private var latestInstallResultProgress: ProgressEntity? = null
+    private var lastProgressAt: Long = SystemClock.elapsedRealtime()
+    private var startupTimedOut by mutableStateOf(false)
+    private var watchdogJob: Job? = null
     private var returnInstallResultRequested = false
     private var resultAlreadyFinished = false
     private var confirmCallerUid = Process.INVALID_UID
@@ -204,7 +210,7 @@ class InstallerActivity :
                     restoreLegacySession(originalSessionId, systemConfirm = true)
                     checkPermissionsAndStartProcess()
                 } else if (originalSessionId != null) {
-                    restoreLegacySession(originalSessionId, systemConfirm = false)
+                    recoverLegacySessionIntent(originalSessionId, systemConfirm = false)
                 } else {
                     startFreshForegroundRequest(intent)
                 }
@@ -225,7 +231,7 @@ class InstallerActivity :
                     activateRequest(matchingRequest, requestPermissionsBeforeStart = false)
                 } else {
                     Timber.d("onCreate: Re-attaching to existing installer ($originalSessionId).")
-                    restoreLegacySession(originalSessionId, systemConfirm = false)
+                    recoverLegacySessionIntent(originalSessionId, systemConfirm = false)
                 }
             }
 
@@ -235,10 +241,18 @@ class InstallerActivity :
             }
         }
 
+        startStartupWatchdog()
         showContent()
     }
 
     private fun startFreshForegroundRequest(sourceIntent: Intent) {
+        if (sessionManager.foregroundRequests.value.isEmpty() &&
+            sourceIntent.flags.hasFlag(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        ) {
+            Timber.d("Fresh launch from history without a recoverable request; finishing.")
+            finishWithInstallResultIfRequested()
+            return
+        }
         val resultBound = sourceIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)
         val pending = sessionManager.foregroundRequests.value
         if (resultBound && pending.isNotEmpty()) {
@@ -374,6 +388,8 @@ class InstallerActivity :
         session = targetSession
         latestInstallResultProgress = null
         latestProgress = (targetSession.progress as? StateFlow<ProgressEntity>)?.value ?: ProgressEntity.Ready
+        lastProgressAt = SystemClock.elapsedRealtime()
+        startupTimedOut = false
         bindSessionCollectors(targetSession, reqId, systemConfirm = false)
 
         if (!currentRequest.started || latestProgress is ProgressEntity.Ready) {
@@ -465,10 +481,70 @@ class InstallerActivity :
         val targetSession = sessionManager.getOrCreate(sessionId)
         targetSession.background(false)
         session = targetSession
-        latestProgress = ProgressEntity.Ready
+        latestProgress = (targetSession.progress as? StateFlow<ProgressEntity>)?.value ?: ProgressEntity.Ready
         latestInstallResultProgress = null
+        lastProgressAt = SystemClock.elapsedRealtime()
+        startupTimedOut = false
         intent?.putExtra(KEY_INSTALLER_ID, targetSession.id)
         bindSessionCollectors(targetSession, requestId = null, systemConfirm = systemConfirm)
+    }
+
+    private fun recoverLegacySessionIntent(sessionId: String?, systemConfirm: Boolean) {
+        restoreLegacySession(sessionId, systemConfirm)
+        if (systemConfirm) return
+        val currentSession = session ?: return
+        val currentProgress = (currentSession.progress as? StateFlow<ProgressEntity>)?.value
+            ?: ProgressEntity.Ready
+        if (currentProgress !== ProgressEntity.Ready) return
+
+        val recoveryIntent = intent
+        if (recoveryIntent == null ||
+            recoveryIntent.flags.hasFlag(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) ||
+            !recoveryIntent.isRecoverableInstallIntent()
+        ) {
+            failLegacySessionRecovery()
+            return
+        }
+
+        val snapshot = Intent(recoveryIntent).apply {
+            removeExtra(KEY_INSTALLER_ID)
+            removeExtra(ActivityContracts.KEY_UNINSTALLER_ID)
+        }
+        val callerUid = resolveRequestCallerUid()
+        if (snapshot.isUninstallIntent()) {
+            val packageName = snapshot.extractUninstallPackageName()
+            if (packageName.isNullOrBlank()) {
+                failLegacySessionRecovery()
+                return
+            }
+            currentSession.resolveUninstall(this, packageName, snapshot, callerUid)
+        } else {
+            currentSession.resolveInstall(this, snapshot, callerUid)
+        }
+        Timber.d("Recovered Ready legacy session $sessionId by re-resolving original intent.")
+    }
+
+    private fun failLegacySessionRecovery() {
+        Timber.w("Unable to recover the installation task; showing hint and finishing.")
+        toast(R.string.installer_session_recovery_failed)
+        session?.close()
+        session = null
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+        startupTimedOut = false
+        if (!isFinishing) finishWithInstallResultIfRequested()
+    }
+
+    private fun Intent.isRecoverableInstallIntent(): Boolean {
+        if (isUninstallIntent()) {
+            return !extractUninstallPackageName().isNullOrBlank()
+        }
+        val isInstallAction = action == Intent.ACTION_VIEW ||
+            action == Intent.ACTION_INSTALL_PACKAGE ||
+            action == Intent.ACTION_SEND ||
+            action == Intent.ACTION_SEND_MULTIPLE
+        val hasPayload = data != null || clipData != null || hasExtra(Intent.EXTRA_STREAM)
+        return isInstallAction && (hasPayload || type != null)
     }
 
     private fun bindSessionCollectors(
@@ -484,6 +560,8 @@ class InstallerActivity :
                     if (this@InstallerActivity.session !== targetSession) return@collect
                     Timber.d("[id=${targetSession.id}] Activity collected progress: ${progress::class.simpleName}")
                     latestProgress = progress
+                    lastProgressAt = SystemClock.elapsedRealtime()
+                    startupTimedOut = false
                     updateLatestInstallResultProgress(progress)
                     handleUnknownSourceInstallPermission(progress)
                     if (requestId != null) {
@@ -844,6 +922,15 @@ class InstallerActivity :
     private fun checkPermissionsAndStartProcess() {
         if (intent.flags.hasFlag(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)) {
             Timber.d("checkPermissionsAndStartProcess: Launched from history, skipping permission checks.")
+            if (latestProgress === ProgressEntity.Ready) {
+                Timber.w("Session is still Ready after history launch; finishing.")
+                session?.close()
+                session = null
+                activeRequestId = null
+                sessionManager.setActiveForegroundRequest(null)
+                startupTimedOut = false
+                finishWithInstallResultIfRequested()
+            }
             return
         }
         Timber.d("checkPermissionsAndStartProcess: Starting permission check flow.")
@@ -944,6 +1031,12 @@ class InstallerActivity :
 
         if (sessionFeedbackRejectsResultIntent(intent)) {
             return
+        }
+
+        if (isCurrentRequestStuck()) {
+            Timber.w("onNewIntent: Replacing stalled foreground request $activeRequestId with new intent.")
+            closeCurrentRequest()
+            startupTimedOut = false
         }
 
         this.intent = intent
@@ -1047,6 +1140,8 @@ class InstallerActivity :
     override fun onDestroy() {
         job?.cancel()
         job = null
+        watchdogJob?.cancel()
+        watchdogJob = null
         Timber.d("onDestroy: Activity is being destroyed. Job cancelled.")
         super.onDestroy()
     }
@@ -1258,6 +1353,67 @@ class InstallerActivity :
             )
         ?: PackageManagerHidden.INSTALL_FAILED_INTERNAL_ERROR
 
+    private fun cancelStartupAndAdvance() {
+        Timber.d("Cancelling startup/loading state and advancing.")
+        closeCurrentRequest()
+        startupTimedOut = false
+        if (launchNextPendingConfirmation()) return
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isNotEmpty()) {
+            activateRequest(remaining.first(), requestPermissionsBeforeStart = true)
+        } else if (!isFinishing) {
+            finishWithInstallResultIfRequested()
+        }
+    }
+
+    private fun startStartupWatchdog() {
+        watchdogJob?.cancel()
+        watchdogJob = lifecycleScope.launch {
+            while (isActive) {
+                delay(1_000)
+                val currentSession = session
+                if (currentSession == null) {
+                    startupTimedOut = false
+                    continue
+                }
+                if (isBackgroundOrNotificationMode(currentSession) || !latestProgress.isStartupProgress()) {
+                    startupTimedOut = false
+                    continue
+                }
+                if (SystemClock.elapsedRealtime() - lastProgressAt >= STARTUP_STALL_TIMEOUT_MS) {
+                    if (!startupTimedOut) {
+                        Timber.w("Installation startup has made no progress for ${STARTUP_STALL_TIMEOUT_MS}ms.")
+                    }
+                    startupTimedOut = true
+                }
+            }
+        }
+    }
+
+    private fun isCurrentRequestStuck(): Boolean {
+        if (batchRunning || systemConfirmActive) return false
+        val currentSession = session ?: return false
+        if (isBackgroundOrNotificationMode(currentSession)) return false
+        if (!latestProgress.isStartupProgress()) return false
+        return startupTimedOut ||
+            SystemClock.elapsedRealtime() - lastProgressAt >= STARTUP_STALL_TIMEOUT_MS
+    }
+
+    private fun isBackgroundOrNotificationMode(targetSession: InstallerSessionRepository): Boolean {
+        val isBackground = (targetSession.background as? StateFlow<Boolean>)?.value == true
+        if (isBackground) return true
+        return targetSession.config.installMode == InstallMode.Notification ||
+            targetSession.config.installMode == InstallMode.AutoNotification
+    }
+
+    private fun ProgressEntity.isStartupProgress(): Boolean = this === ProgressEntity.Ready ||
+        this is ProgressEntity.InstallResolving ||
+        this is ProgressEntity.InstallResolveSuccess ||
+        this is ProgressEntity.InstallPreparing ||
+        this is ProgressEntity.InstallAnalysing ||
+        this is ProgressEntity.UninstallResolving ||
+        this is ProgressEntity.UnarchiveResolving
+
     private fun showContent() {
         setContent {
             val currentSession = session ?: return@setContent
@@ -1266,9 +1422,15 @@ class InstallerActivity :
             val background by currentSession.background.collectAsState(false)
             val progress by currentSession.progress.collectAsState(ProgressEntity.Ready)
 
-            if (background || progress is ProgressEntity.Ready || progress is ProgressEntity.InstallResolving ||
-                progress is ProgressEntity.Finish
-            ) {
+            if (background || progress is ProgressEntity.Finish) {
+                return@setContent
+            }
+
+            if (progress.isStartupProgress()) {
+                InstallerStartupLoadingOverlay(
+                    timedOut = startupTimedOut,
+                    onCancel = ::cancelStartupAndAdvance,
+                )
                 return@setContent
             }
 

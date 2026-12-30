@@ -1082,4 +1082,7 @@
     <string name="queue_batch_result">Batch complete: %1$d succeeded, %2$d failed</string>
     <string name="queue_batch_paused_for_confirmation">Batch paused: this package needs your confirmation before installing.</string>
     <string name="queue_requests_cancelled_permission_denied">Cancelled %1$d remaining queued request(s) because permission was denied.</string>
+    <string name="installer_startup_loading">Preparing installation…</string>
+    <string name="installer_startup_timeout">Installation is taking too long with no progress. You can close it and try again.</string>
+    <string name="installer_session_recovery_failed">Unable to recover the installation task. Please start again.</string>
 </resources>

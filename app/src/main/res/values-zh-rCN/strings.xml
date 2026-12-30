@@ -1062,4 +1062,7 @@
     <string name="queue_batch_result">批量处理完成：成功 %1$d 项，失败 %2$d 项</string>
     <string name="queue_batch_paused_for_confirmation">批量已暂停：当前安装包需要你确认后再安装。</string>
     <string name="queue_requests_cancelled_permission_denied">权限被拒绝，已取消队列中剩余的 %1$d 个请求。</string>
+    <string name="installer_startup_loading">正在准备安装…</string>
+    <string name="installer_startup_timeout">安装长时间没有进展，可以关闭后重试。</string>
+    <string name="installer_session_recovery_failed">无法恢复安装任务，请重新发起安装。</string>
 </resources>
