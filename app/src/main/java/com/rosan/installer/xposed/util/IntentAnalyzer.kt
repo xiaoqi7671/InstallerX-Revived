@@ -24,6 +24,9 @@ object IntentAnalyzer {
         // launch in system_server, so parsing/logging arbitrary intents is both wasteful and a
         // privacy risk.
         if (intent.action !in allowedActions) return Result.ShouldNotRedirect
+        if (intent.action == Intent.ACTION_DELETE && intent.data?.scheme != "package") {
+            return Result.ShouldNotRedirect
+        }
 
         if (PrefsProvider.isDebugLogEnabled()) {
             val original = IntentSnapshot.capture(intent)
@@ -71,14 +74,15 @@ object IntentAnalyzer {
         Result.ShouldNotRedirect
     }
 
-    private fun hasValidAction(intent: Intent): Boolean {
-        return intent.action in listOf(
-            Intent.ACTION_INSTALL_PACKAGE,
-            INTENT_ACTION_CONFIRM_INSTALL,
-            INTENT_ACTION_CONFIRM_PERMISSIONS,
-            Intent.ACTION_UNINSTALL_PACKAGE,
-            Intent.ACTION_DELETE,
-        )
+    private fun hasValidAction(intent: Intent): Boolean = when (intent.action) {
+        Intent.ACTION_INSTALL_PACKAGE,
+        INTENT_ACTION_CONFIRM_INSTALL,
+        INTENT_ACTION_CONFIRM_PERMISSIONS,
+        Intent.ACTION_UNINSTALL_PACKAGE,
+        -> true
+
+        Intent.ACTION_DELETE -> intent.data?.scheme == "package"
+        else -> false
     }
 
     private fun mimeTypeFromIntent(intent: Intent): Boolean {
