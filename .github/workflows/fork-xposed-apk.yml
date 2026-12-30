@@ -77,8 +77,8 @@ jobs:
 
       - name: Build Unstable Release APK
         env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: xiaoqi7671
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
         run: ./gradlew assembleUnstableRelease --no-configuration-cache --stacktrace
 
       - name: Get commit short SHA
