@@ -36,10 +36,11 @@ class UninstallResolver(
         sessionId: String,
         packageName: String,
         rawIntent: Intent = activity.intent,
+        callerUid: Int? = null,
     ): Result {
         val userId = resolveUninstallUser(rawIntent)
         val prefs = appSettingsRepo.preferencesFlow.first()
-        val preferredConfig = configResolver.resolve(activity, rawIntent).withUninstallAuthorizer(
+        val preferredConfig = configResolver.resolve(activity, rawIntent, callerUid).withUninstallAuthorizer(
             prefs.uninstallAuthorizer,
             prefs.uninstallCustomCommand,
         )

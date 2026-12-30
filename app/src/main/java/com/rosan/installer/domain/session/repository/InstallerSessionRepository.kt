@@ -48,7 +48,7 @@ interface InstallerSessionRepository : Closeable {
      * Resolves information for a package to be installed.
      * @param activity The activity to use for resolving.
      */
-    fun resolveInstall(activity: Activity, intent: Intent = activity.intent)
+    fun resolveInstall(activity: Activity, intent: Intent = activity.intent, callerUid: Int? = null)
 
     fun analyse()
 
@@ -65,7 +65,7 @@ interface InstallerSessionRepository : Closeable {
      * Resolves information for a package to be uninstalled.
      * @param packageName The package name to uninstall.
      */
-    fun resolveUninstall(activity: Activity, packageName: String, intent: Intent = activity.intent)
+    fun resolveUninstall(activity: Activity, packageName: String, intent: Intent = activity.intent, callerUid: Int? = null)
 
     fun uninstall(packageName: String)
 

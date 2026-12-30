@@ -26,7 +26,11 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         const val DOWNLOADS_AUTHORITY = "downloads"
     }
 
-    suspend fun resolve(activity: Activity, rawIntent: Intent? = activity.intent): ConfigModel {
+    suspend fun resolve(
+        activity: Activity,
+        rawIntent: Intent? = activity.intent,
+        callerUid: Int? = null,
+    ): ConfigModel {
         Timber.tag(TAG).d("resolveConfig: Starting.")
 
         if (isUninstallRequest(activity, rawIntent)) {
@@ -34,7 +38,7 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
             return getConfigForSource(InstallSource.unknown())
         }
 
-        val source = activity.resolveInstallSource(rawIntent)
+        val source = activity.resolveInstallSource(rawIntent, callerUid)
         Timber.tag(TAG).d(
             "Resolved install source: package=%s, uid=%s, candidates=%s, confidence=%s, viaProxy=%s",
             source.packageName,
@@ -67,7 +71,11 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
             intent.action == Intent.ACTION_SHOW_APP_INFO
     }
 
-    private fun Activity.resolveInstallSource(queryIntent: Intent?): InstallSource {
+    private fun Activity.resolveInstallSource(queryIntent: Intent?, callerUid: Int?): InstallSource {
+        if (callerUid != null) {
+            return resolveCallerUidSource(callerUid, queryIntent)
+        }
+
         val callingPackage = callingPackage
         Timber.tag(TAG).d("activity.callingPackage: $callingPackage")
         if (callingPackage != null) {
@@ -147,6 +155,38 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
 
         Timber.tag(TAG).w("Could not determine calling package. Using Unknown source config.")
         return InstallSource.unknown()
+    }
+
+    private fun Activity.resolveCallerUidSource(callerUid: Int, queryIntent: Intent?): InstallSource {
+        if (callerUid == Process.INVALID_UID) {
+            Timber.tag(TAG).w("Queued request has no caller uid. Using Unknown source config.")
+            return InstallSource.unknown()
+        }
+
+        val candidates = packageNamesForUid(callerUid)
+        val callingPackage = candidates.singleOrNull()
+        if (callingPackage == null) {
+            Timber.tag(TAG).w(
+                "Caller uid $callerUid is ambiguous or has no package. " +
+                    "Using Unknown source config; candidates=$candidates",
+            )
+            return InstallSource.unknown(packageCandidates = candidates)
+        }
+
+        if (isInstallSourceProxyPackage(callingPackage)) {
+            Timber.tag(TAG).d("Caller uid $callerUid belongs to trusted proxy $callingPackage.")
+            return resolveTrustedProxySource(callingPackage, queryIntent)
+        }
+
+        Timber.tag(TAG).d(
+            "Using captured caller uid source: uid=$callerUid, package=$callingPackage",
+        )
+        return InstallSource(
+            packageName = callingPackage,
+            uid = callerUid,
+            packageCandidates = candidates,
+            confidence = InstallSourceConfidence.EXACT_CALLER,
+        )
     }
 
     private fun Activity.resolveTrustedProxySource(proxyPackageName: String, queryIntent: Intent?): InstallSource {

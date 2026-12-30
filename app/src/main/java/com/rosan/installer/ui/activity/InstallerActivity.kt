@@ -5,6 +5,7 @@ package com.rosan.installer.ui.activity
 import android.content.Intent
 import android.content.IntentHidden
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.content.pm.PackageInstallerHidden
 import android.content.pm.PackageManagerHidden
 import android.graphics.Bitmap
@@ -244,6 +245,24 @@ class InstallerActivity :
         activateRequest(request, requestPermissionsBeforeStart = true)
     }
 
+    /**
+     * Captures the identity of the caller at enqueue time. Config resolution for queued requests
+     * must never read it from the live Activity, which may belong to another caller by then.
+     */
+    private fun resolveRequestCallerUid(): Int {
+        currentCallerUid().takeIf { it != Process.INVALID_UID }?.let { return it }
+        launchedFromUidCompat().takeIf { it != Process.INVALID_UID }?.let { return it }
+        val packageName = callingPackage?.takeIf { it.isNotBlank() } ?: return Process.INVALID_UID
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageUid(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageUid(packageName, 0)
+            }
+        }.getOrDefault(Process.INVALID_UID)
+    }
+
     private fun createForegroundRequest(sourceIntent: Intent): ForegroundRequest {
         val type = if (sourceIntent.isUninstallIntent()) {
             ForegroundRequestType.UNINSTALL
@@ -259,8 +278,9 @@ class InstallerActivity :
         } else {
             null
         }
+        val callerUid = resolveRequestCallerUid()
         return when (type) {
-            ForegroundRequestType.UNINSTALL -> buildUninstallRequest(cleanIntent, packageName)
+            ForegroundRequestType.UNINSTALL -> buildUninstallRequest(cleanIntent, packageName, callerUid)
             else -> {
                 val label = cleanIntent.data?.lastPathSegment
                     ?.takeIf { it.isNotBlank() }
@@ -269,6 +289,7 @@ class InstallerActivity :
                 ForegroundRequest(
                     type = type,
                     intent = cleanIntent,
+                    callerUid = callerUid,
                     label = label,
                     returnInstallResultRequested = cleanIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false),
                 )
@@ -276,7 +297,11 @@ class InstallerActivity :
         }
     }
 
-    private fun buildUninstallRequest(intent: Intent, packageName: String?): ForegroundRequest {
+    private fun buildUninstallRequest(
+        intent: Intent,
+        packageName: String?,
+        callerUid: Int,
+    ): ForegroundRequest {
         val pm = packageManager
         var label: String? = null
         var detail: String? = packageName
@@ -299,6 +324,7 @@ class InstallerActivity :
         return ForegroundRequest(
             type = ForegroundRequestType.UNINSTALL,
             intent = intent,
+            callerUid = callerUid,
             packageName = packageName,
             label = label?.takeIf { it.isNotBlank() } ?: packageName ?: getString(R.string.uninstall),
             detail = detail,
@@ -358,11 +384,11 @@ class InstallerActivity :
                     handleActiveRequestFinished(requestId)
                     return
                 }
-                currentSession.resolveUninstall(this, packageName, request.intent)
+                currentSession.resolveUninstall(this, packageName, request.intent, request.callerUid)
             }
 
             ForegroundRequestType.INSTALL -> {
-                currentSession.resolveInstall(this, request.intent)
+                currentSession.resolveInstall(this, request.intent, request.callerUid)
             }
 
             ForegroundRequestType.CONFIRMATION -> Unit

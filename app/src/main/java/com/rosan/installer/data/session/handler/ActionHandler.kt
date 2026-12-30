@@ -256,7 +256,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         if (!currentCoroutineContext().isActive) return
 
         when (action) {
-            is InstallerSessionRepositoryImpl.Action.ResolveInstall -> resolve(action.activity, action.intent)
+            is InstallerSessionRepositoryImpl.Action.ResolveInstall -> resolve(action.activity, action.intent, action.callerUid)
 
             is InstallerSessionRepositoryImpl.Action.Analyse -> analyse()
 
@@ -268,6 +268,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
                 action.activity,
                 action.packageName,
                 action.intent,
+                action.callerUid,
             )
 
             is InstallerSessionRepositoryImpl.Action.Uninstall -> uninstall(action.packageName)
@@ -315,14 +316,14 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         }
     }
 
-    private suspend fun resolve(activity: Activity, requestIntent: Intent) {
+    private suspend fun resolve(activity: Activity, requestIntent: Intent, callerUid: Int? = null) {
         Timber.d("[id=$sessionId] resolve: Starting new task.")
         resetState()
         Timber.d("[id=$sessionId] resolve: State has been reset. Emitting ProgressEntity.InstallResolving.")
         session.progress.emit(ProgressEntity.InstallResolving)
 
         // Resolve Config using the immutable snapshot of the request that created this session.
-        session.config = configResolver.resolve(activity, requestIntent)
+        session.config = configResolver.resolve(activity, requestIntent, callerUid)
 
         if (session.config.installMode.isNotification) {
             Timber.d("[id=$sessionId] Notification mode detected. Switching to background.")
@@ -827,7 +828,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         unarchiveResolver.openErrorAction(info)
     }
 
-    private suspend fun resolveUninstall(activity: Activity, packageName: String, requestIntent: Intent) {
+    private suspend fun resolveUninstall(activity: Activity, packageName: String, requestIntent: Intent, callerUid: Int? = null) {
         Timber.d("[id=$sessionId] resolveUninstall: Starting for $packageName.")
         session.progress.emit(ProgressEntity.UninstallResolving)
 
@@ -836,6 +837,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
             sessionId = sessionId,
             packageName = packageName,
             rawIntent = requestIntent,
+            callerUid = callerUid,
         )
 
         session.config = result.config
