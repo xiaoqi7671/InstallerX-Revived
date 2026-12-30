@@ -3,6 +3,7 @@
 package com.rosan.installer.data.session.repository
 
 import android.app.Activity
+import android.content.Intent
 import android.content.IntentSender
 import android.os.Process
 import androidx.compose.runtime.getValue
@@ -65,9 +66,9 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
     override val unarchiveInfo: MutableStateFlow<UnarchiveInfo?> = MutableStateFlow(null)
     override val unarchiveErrorInfo: MutableStateFlow<UnarchiveErrorInfo?> = MutableStateFlow(null)
 
-    override fun resolveInstall(activity: Activity) {
+    override fun resolveInstall(activity: Activity, intent: Intent) {
         Timber.d("[id=$id] resolve() called. Emitting Action.Resolve.")
-        sendAction(Action.ResolveInstall(activity))
+        sendAction(Action.ResolveInstall(activity, Intent(intent)))
     }
 
     override fun analyse() {
@@ -89,9 +90,9 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
         sendAction(Action.InstallMultiple(triggerAuth))
     }
 
-    override fun resolveUninstall(activity: Activity, packageName: String) {
+    override fun resolveUninstall(activity: Activity, packageName: String, intent: Intent) {
         Timber.d("[id=$id] resolveUninstall() called for $packageName. Emitting Action.ResolveUninstall.")
-        sendAction(Action.ResolveUninstall(activity, packageName))
+        sendAction(Action.ResolveUninstall(activity, packageName, Intent(intent)))
     }
 
     override fun uninstall(packageName: String) {
@@ -201,7 +202,7 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
     }
 
     sealed interface Action {
-        data class ResolveInstall(val activity: Activity) : Action
+        data class ResolveInstall(val activity: Activity, val intent: Intent) : Action
 
         data object Analyse : Action
 
@@ -226,7 +227,7 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
          */
         data class InstallMultiple(val triggerAuth: Boolean) : Action
 
-        data class ResolveUninstall(val activity: Activity, val packageName: String) : Action
+        data class ResolveUninstall(val activity: Activity, val packageName: String, val intent: Intent) : Action
 
         data class Uninstall(val packageName: String) : Action
 

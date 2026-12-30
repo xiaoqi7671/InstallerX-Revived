@@ -376,7 +376,11 @@ class InstallerViewModel(
     }
 
     private fun collectRepo(session: InstallerSessionRepository) {
-        if (this.session !== session) packageSelectionsBeforeClear.clear()
+        if (this.session !== session) {
+            packageSelectionsBeforeClear.clear()
+            originalAnalysisResults = session.analysisResults.toList()
+            isRetryingInstall = false
+        }
         this.session = session
         if (session.config.enableCustomizeUser) {
             loadAvailableUsers(session.config.authorizer, session.config.customizeAuthorizer)

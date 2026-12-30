@@ -6,6 +6,7 @@ import android.app.Activity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -14,13 +15,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.ui.family.host
+import com.rosan.installer.ui.feature.queue.ForegroundQueueHost
+import com.rosan.installer.ui.feature.queue.LocalForegroundQueue
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.isPhoneDevice
 import com.rosan.installer.ui.util.requestPortraitOrientationOnPhoneSafely
 import org.koin.compose.koinInject
 
 @Composable
-fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProvider: ThemeStateProvider = koinInject()) {
+fun InstallerActivityContent(
+    session: InstallerSessionRepository,
+    themeStateProvider: ThemeStateProvider = koinInject(),
+    queueHost: ForegroundQueueHost? = null,
+) {
     val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle()
     if (!uiState.isLoaded) return
 
@@ -40,8 +47,10 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
         useDynamicColor = uiState.useDynamicColor,
         seedColor = androidx.compose.ui.graphics.Color(uiState.seedColor),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            uiState.uiFamily.host().InstallerPage(session)
+        CompositionLocalProvider(LocalForegroundQueue provides queueHost) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                uiState.uiFamily.host().InstallerPage(session)
+            }
         }
     }
 }

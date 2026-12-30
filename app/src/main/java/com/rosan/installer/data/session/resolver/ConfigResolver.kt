@@ -4,6 +4,7 @@ package com.rosan.installer.data.session.resolver
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.content.IntentHidden
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -25,15 +26,15 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         const val DOWNLOADS_AUTHORITY = "downloads"
     }
 
-    suspend fun resolve(activity: Activity): ConfigModel {
+    suspend fun resolve(activity: Activity, rawIntent: Intent? = activity.intent): ConfigModel {
         Timber.tag(TAG).d("resolveConfig: Starting.")
 
-        if (activity::class.java.name == ActivityContracts.UNINSTALLER_ACTIVITY) {
-            Timber.tag(TAG).d("Activity is UninstallerActivity. Returning default config immediately.")
+        if (isUninstallRequest(activity, rawIntent)) {
+            Timber.tag(TAG).d("Request is an uninstall request. Returning default config immediately.")
             return getConfigForSource(InstallSource.unknown())
         }
 
-        val source = activity.resolveInstallSource()
+        val source = activity.resolveInstallSource(rawIntent)
         Timber.tag(TAG).d(
             "Resolved install source: package=%s, uid=%s, candidates=%s, confidence=%s, viaProxy=%s",
             source.packageName,
@@ -57,13 +58,22 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         ),
     )
 
-    private fun Activity.resolveInstallSource(): InstallSource {
+    private fun isUninstallRequest(activity: Activity, intent: Intent?): Boolean {
+        if (activity::class.java.name == ActivityContracts.UNINSTALLER_ACTIVITY) return true
+        if (intent == null) return false
+        if (intent.getBooleanExtra(ActivityContracts.EXTRA_UNINSTALL_REQUEST, false)) return true
+        return intent.action == Intent.ACTION_DELETE ||
+            intent.action == Intent.ACTION_UNINSTALL_PACKAGE ||
+            intent.action == Intent.ACTION_SHOW_APP_INFO
+    }
+
+    private fun Activity.resolveInstallSource(queryIntent: Intent?): InstallSource {
         val callingPackage = callingPackage
         Timber.tag(TAG).d("activity.callingPackage: $callingPackage")
         if (callingPackage != null) {
             if (isInstallSourceProxyPackage(callingPackage)) {
                 Timber.tag(TAG).d("Calling package $callingPackage is a trusted install source proxy.")
-                return resolveTrustedProxySource(callingPackage)
+                return resolveTrustedProxySource(callingPackage, queryIntent)
             }
 
             val uid = packageUid(callingPackage)
@@ -115,11 +125,11 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
             Timber.tag(TAG).w("Ignoring referrer with non-app scheme: ${referrer.scheme}")
         }
 
-        val intent = intent
+        val intent = queryIntent
         // Provider owner is only a low-confidence fallback. It identifies where the APK bytes
         // are served from, not necessarily who requested the install.
-        val authority = intent.data?.authority
-            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri?.authority
+        val authority = intent?.data?.authority
+            ?: intent?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri?.authority
         Timber.tag(TAG).d("URI authority: $authority")
         if (authority != null) {
             val providerPackage = packageNameFromAuthority(authority)
@@ -139,9 +149,10 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         return InstallSource.unknown()
     }
 
-    private fun Activity.resolveTrustedProxySource(proxyPackageName: String): InstallSource {
+    private fun Activity.resolveTrustedProxySource(proxyPackageName: String, queryIntent: Intent?): InstallSource {
         val originatingUid =
-            intent.getIntExtra(IntentHidden.EXTRA_ORIGINATING_UID, Process.INVALID_UID)
+            queryIntent?.getIntExtra(IntentHidden.EXTRA_ORIGINATING_UID, Process.INVALID_UID)
+                ?: Process.INVALID_UID
         if (originatingUid == Process.INVALID_UID) {
             Timber.tag(TAG).d(
                 "Proxy install source $proxyPackageName did not provide a valid originating uid. " +

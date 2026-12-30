@@ -7,6 +7,7 @@ import android.content.IntentHidden
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageInstallerHidden
 import android.content.pm.PackageManagerHidden
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -21,10 +22,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.rosan.installer.R
 import com.rosan.installer.core.app.ActivityContracts.KEY_INSTALLER_ID
+import com.rosan.installer.core.app.ActivityContracts
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
@@ -32,23 +35,32 @@ import com.rosan.installer.domain.device.model.PermissionType
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.device.provider.PermissionChecker
 import com.rosan.installer.domain.engine.exception.InstallException
+import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.session.model.ConfirmationRequestType
+import com.rosan.installer.domain.session.model.ForegroundRequest
+import com.rosan.installer.domain.session.model.ForegroundRequestType
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.model.sessionIdOrNull
 import com.rosan.installer.domain.session.repository.InstallerSessionManager
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.Authorizer
+import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.framework.auth.BiometricAuthBridge
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.ui.common.permission.PermissionRequester
+import com.rosan.installer.ui.feature.queue.ForegroundQueueHost
+import com.rosan.installer.ui.feature.queue.ForegroundQueueUiActions
+import com.rosan.installer.ui.feature.queue.ForegroundQueueUiState
 import com.rosan.installer.util.platformLaunchReferrer
 import com.rosan.installer.util.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -61,12 +73,8 @@ class InstallerActivity :
         const val KEY_RETURN_INSTALL_RESULT_REQUESTED = "return_install_result_requested"
         const val KEY_RESULT_ALREADY_FINISHED = "result_already_finished"
         const val KEY_CONFIRM_CALLER_UID = "confirm_caller_uid"
-    }
-
-    private enum class IncomingInstallPolicy {
-        HandleNow,
-        Enqueue,
-        RejectWhileResultPending,
+        const val KEY_ACTIVE_REQUEST_ID = "active_foreground_request_id"
+        const val EXTRA_PACKAGE_NAME = "package_name"
     }
 
     private val appSettingsRepo by inject<AppSettingsRepository>()
@@ -77,11 +85,25 @@ class InstallerActivity :
     private var session by mutableStateOf<InstallerSessionRepository?>(null)
     private var job: Job? = null
 
+    private var activeRequestId: String? = null
+    private var systemConfirmActive by mutableStateOf(false)
+
     private var latestProgress: ProgressEntity = ProgressEntity.Ready
     private var latestInstallResultProgress: ProgressEntity? = null
     private var returnInstallResultRequested = false
     private var resultAlreadyFinished = false
     private var confirmCallerUid = Process.INVALID_UID
+
+    private var batchRunning by mutableStateOf(false)
+    private var batchType: ForegroundRequestType = ForegroundRequestType.INSTALL
+    private var batchIds: List<String> = emptyList()
+    private var batchIndex: Int = -1
+    private var batchCurrentId: String? = null
+    private var batchSuccessCount = 0
+    private var batchFailureCount = 0
+    private var batchTerminalHandled = false
+    private var batchTransitionPending = false
+    private val batchAutoTriggered = mutableSetOf<String>()
 
     private val deviceCapabilityProvider: DeviceCapabilityProvider by inject()
     private val permissionChecker: PermissionChecker by inject()
@@ -140,9 +162,10 @@ class InstallerActivity :
 
             intent.isSystemConfirmAction() -> {
                 confirmCallerUid = launchedFromUidCompat()
+                systemConfirmActive = true
             }
 
-            !intent.isSystemConfirmAction() -> {
+            else -> {
                 updateReturnResultStateFromIntent(intent)
             }
         }
@@ -167,18 +190,545 @@ class InstallerActivity :
             savedInstanceState.getString(KEY_INSTALLER_ID)
         }
 
-        restoreInstaller(savedInstanceState)
-        if (intent.isSystemConfirmAction()) {
-            Timber.d("onCreate: Resolving system confirmation intent after session restore.")
-            checkPermissionsAndStartProcess()
-        } else if (originalSessionId == null) {
-            Timber.d("onCreate: This is a fresh launch (originalId is null). Starting permission and resolve process.")
-            checkPermissionsAndStartProcess()
-        } else {
-            Timber.d("onCreate: Re-attaching to existing installer ($originalSessionId).")
+        when {
+            savedInstanceState != null -> {
+                val savedRequestId = savedInstanceState.getString(KEY_ACTIVE_REQUEST_ID)
+                val restoredRequest = savedRequestId?.let { sessionManager.getForegroundRequest(it) }
+                    ?: sessionManager.foregroundRequests.value.firstOrNull()
+                if (restoredRequest != null) {
+                    activateRequest(restoredRequest, requestPermissionsBeforeStart = true)
+                } else if (intent.isSystemConfirmAction()) {
+                    systemConfirmActive = true
+                    restoreLegacySession(originalSessionId, systemConfirm = true)
+                    checkPermissionsAndStartProcess()
+                } else if (originalSessionId != null) {
+                    restoreLegacySession(originalSessionId, systemConfirm = false)
+                } else {
+                    startFreshForegroundRequest(intent)
+                }
+            }
+
+            intent.isSystemConfirmAction() -> {
+                Timber.d("onCreate: Resolving system confirmation intent after session restore.")
+                restoreLegacySession(originalSessionId, systemConfirm = true)
+                checkPermissionsAndStartProcess()
+            }
+
+            originalSessionId != null -> {
+                val matchingRequest = sessionManager.foregroundRequests.value.firstOrNull {
+                    it.sessionId == originalSessionId || it.id == activeRequestId
+                }
+                if (matchingRequest != null) {
+                    Timber.d("onCreate: Re-attaching to queued request ${matchingRequest.id}.")
+                    activateRequest(matchingRequest, requestPermissionsBeforeStart = false)
+                } else {
+                    Timber.d("onCreate: Re-attaching to existing installer ($originalSessionId).")
+                    restoreLegacySession(originalSessionId, systemConfirm = false)
+                }
+            }
+
+            else -> {
+                Timber.d("onCreate: Fresh launch. Adding foreground request to queue.")
+                startFreshForegroundRequest(intent)
+            }
         }
 
         showContent()
+    }
+
+    private fun startFreshForegroundRequest(sourceIntent: Intent) {
+        val request = createForegroundRequest(sourceIntent)
+        sessionManager.addForegroundRequest(request)
+        sessionManager.setActiveForegroundRequest(request.id)
+        activeRequestId = request.id
+        activateRequest(request, requestPermissionsBeforeStart = true)
+    }
+
+    private fun createForegroundRequest(sourceIntent: Intent): ForegroundRequest {
+        val type = if (sourceIntent.isUninstallIntent()) {
+            ForegroundRequestType.UNINSTALL
+        } else {
+            ForegroundRequestType.INSTALL
+        }
+        val cleanIntent = Intent(sourceIntent).apply {
+            removeExtra(KEY_INSTALLER_ID)
+            removeExtra(ActivityContracts.KEY_UNINSTALLER_ID)
+        }
+        val packageName = if (type == ForegroundRequestType.UNINSTALL) {
+            cleanIntent.extractUninstallPackageName()
+        } else {
+            null
+        }
+        return when (type) {
+            ForegroundRequestType.UNINSTALL -> buildUninstallRequest(cleanIntent, packageName)
+            else -> {
+                val label = cleanIntent.data?.lastPathSegment
+                    ?.takeIf { it.isNotBlank() }
+                    ?: cleanIntent.clipData?.description?.label?.toString()?.takeIf { it.isNotBlank() }
+                    ?: getString(R.string.install)
+                ForegroundRequest(
+                    type = type,
+                    intent = cleanIntent,
+                    label = label,
+                    returnInstallResultRequested = cleanIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false),
+                )
+            }
+        }
+    }
+
+    private fun buildUninstallRequest(intent: Intent, packageName: String?): ForegroundRequest {
+        val pm = packageManager
+        var label: String? = null
+        var detail: String? = packageName
+        var icon: Bitmap? = null
+        if (!packageName.isNullOrBlank()) {
+            runCatching {
+                val packageInfo = pm.getPackageInfo(packageName, 0)
+                val appInfo = packageInfo.applicationInfo
+                if (appInfo != null) {
+                    label = pm.getApplicationLabel(appInfo).toString()
+                    icon = runCatching {
+                        pm.getApplicationIcon(appInfo).toBitmap(96, 96)
+                    }.getOrNull()
+                }
+                detail = packageInfo.versionName?.takeIf { it.isNotBlank() } ?: packageName
+            }.onFailure {
+                Timber.w(it, "Unable to load uninstall metadata for $packageName")
+            }
+        }
+        return ForegroundRequest(
+            type = ForegroundRequestType.UNINSTALL,
+            intent = intent,
+            packageName = packageName,
+            label = label?.takeIf { it.isNotBlank() } ?: packageName ?: getString(R.string.uninstall),
+            detail = detail,
+            icon = icon,
+        )
+    }
+
+    private fun activateRequest(
+        request: ForegroundRequest,
+        requestPermissionsBeforeStart: Boolean,
+    ) {
+        val reqId = request.id
+        val currentRequest = sessionManager.getForegroundRequest(reqId) ?: return
+        activeRequestId = reqId
+        sessionManager.setActiveForegroundRequest(reqId)
+        systemConfirmActive = false
+        returnInstallResultRequested = currentRequest.returnInstallResultRequested
+        resultAlreadyFinished = false
+
+        job?.cancel()
+        job = null
+
+        val targetSession = if (currentRequest.started && currentRequest.sessionId != null) {
+            sessionManager.getOrCreate(currentRequest.sessionId)
+        } else {
+            sessionManager.getOrCreate(null)
+        }
+        if (targetSession.id != currentRequest.sessionId) {
+            sessionManager.updateForegroundRequest(reqId) { it.copy(sessionId = targetSession.id) }
+        }
+        targetSession.background(false)
+        session = targetSession
+        latestInstallResultProgress = null
+        latestProgress = (targetSession.progress as? StateFlow<ProgressEntity>)?.value ?: ProgressEntity.Ready
+        bindSessionCollectors(targetSession, reqId, systemConfirm = false)
+
+        if (!currentRequest.started || latestProgress is ProgressEntity.Ready) {
+            val start = { startRequest(reqId) }
+            if (requestPermissionsBeforeStart) {
+                requestPermissionsAndStart(start)
+            } else {
+                start()
+            }
+        }
+    }
+
+    private fun startRequest(requestId: String) {
+        val request = sessionManager.getForegroundRequest(requestId) ?: return
+        val currentSession = session ?: return
+        sessionManager.updateForegroundRequest(requestId) { it.copy(started = true) }
+        when (request.type) {
+            ForegroundRequestType.UNINSTALL -> {
+                val packageName = request.packageName
+                    ?: request.intent.extractUninstallPackageName()
+                if (packageName.isNullOrBlank()) {
+                    Timber.e("Foreground uninstall request without package name.")
+                    handleActiveRequestFinished(requestId)
+                    return
+                }
+                currentSession.resolveUninstall(this, packageName, request.intent)
+            }
+
+            ForegroundRequestType.INSTALL -> {
+                currentSession.resolveInstall(this, request.intent)
+            }
+
+            ForegroundRequestType.CONFIRMATION -> Unit
+        }
+    }
+
+    private fun requestPermissionsAndStart(onGranted: () -> Unit) {
+        if (intent.flags.hasFlag(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)) {
+            Timber.d("requestPermissionsAndStart: Launched from history, skipping permission checks.")
+            onGranted()
+            return
+        }
+        permissionRequester.requestEssentialPermissions(
+            onGranted = {
+                Timber.d("All essential permissions are granted.")
+                onGranted()
+            },
+            onDenied = { reason ->
+                when (reason) {
+                    PermissionType.NOTIFICATION -> {
+                        Timber.w("Notification permission was denied.")
+                        this.toast(R.string.enable_notification_hint)
+                    }
+
+                    PermissionType.STORAGE -> {
+                        Timber.w("Storage permission was denied.")
+                        this.toast(R.string.enable_storage_permission_hint)
+                    }
+                }
+                closeCurrentRequest()
+                finishWithInstallResultIfRequested()
+            },
+        )
+    }
+
+    private fun closeCurrentRequest() {
+        job?.cancel()
+        job = null
+        session?.close()
+        session = null
+        activeRequestId?.let { sessionManager.removeForegroundRequest(it) }
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+    }
+
+    private fun restoreLegacySession(sessionId: String?, systemConfirm: Boolean) {
+        job?.cancel()
+        job = null
+        val targetSession = sessionManager.getOrCreate(sessionId)
+        targetSession.background(false)
+        session = targetSession
+        latestProgress = ProgressEntity.Ready
+        latestInstallResultProgress = null
+        intent?.putExtra(KEY_INSTALLER_ID, targetSession.id)
+        bindSessionCollectors(targetSession, requestId = null, systemConfirm = systemConfirm)
+    }
+
+    private fun bindSessionCollectors(
+        targetSession: InstallerSessionRepository,
+        requestId: String?,
+        systemConfirm: Boolean,
+    ) {
+        job?.cancel()
+        val scope = CoroutineScope(Dispatchers.Main.immediate)
+        job = scope.launch {
+            launch {
+                targetSession.progress.collect { progress ->
+                    if (this@InstallerActivity.session !== targetSession) return@collect
+                    Timber.d("[id=${targetSession.id}] Activity collected progress: ${progress::class.simpleName}")
+                    latestProgress = progress
+                    updateLatestInstallResultProgress(progress)
+                    handleUnknownSourceInstallPermission(progress)
+                    if (requestId != null) {
+                        updateRequestMetadataFromSession(requestId, targetSession)
+                    }
+
+                    if (systemConfirmActive || systemConfirm) {
+                        if (progress is ProgressEntity.Finish) {
+                            handleSystemConfirmationFinished()
+                        }
+                        return@collect
+                    }
+
+                    if (batchRunning && requestId != null && batchCurrentId == requestId) {
+                        if (handleBatchProgress(requestId, targetSession, progress)) {
+                            return@collect
+                        }
+                    }
+
+                    if (!batchRunning &&
+                        shouldReturnInstallResult() &&
+                        progress.isInstallTerminalResult()
+                    ) {
+                        Timber.d("[id=${targetSession.id}] Result-bound install terminal state detected. Returning result.")
+                        clearForegroundRequests()
+                        finishWithInstallResultIfRequested(closeSession = true)
+                        return@collect
+                    }
+
+                    if (progress is ProgressEntity.Finish) {
+                        Timber.d("[id=${targetSession.id}] Finish progress detected.")
+                        if (shouldReturnInstallResult()) {
+                            clearForegroundRequests()
+                            finishWithInstallResultIfRequested()
+                        } else {
+                            handleActiveRequestFinished(requestId)
+                        }
+                    }
+                }
+            }
+            launch {
+                targetSession.background.collect { isBackground ->
+                    if (this@InstallerActivity.session !== targetSession) return@collect
+                    if (!isBackground) return@collect
+                    Timber.d("[id=${targetSession.id}] Activity collected background: true")
+                    if (launchSelfUnknownSourceSettingsIfNeeded()) {
+                        Timber.d("[id=${targetSession.id}] Background request ignored while opening install source settings.")
+                        targetSession.background(false)
+                        return@collect
+                    }
+                    if (shouldReturnInstallResult()) {
+                        Timber.d("[id=${targetSession.id}] Result-bound install is backgrounded. Waiting for final result.")
+                        return@collect
+                    }
+                    if (batchRunning) {
+                        return@collect
+                    }
+                    if (launchNextPendingConfirmation()) {
+                        Timber.d("[id=${targetSession.id}] Background mode released foreground slot for deferred confirmation.")
+                        return@collect
+                    }
+                    Timber.d("[id=${targetSession.id}] Background mode detected, finishing activity.")
+                    finishWithInstallResultIfRequested()
+                }
+            }
+        }
+    }
+
+    private fun updateRequestMetadataFromSession(requestId: String, targetSession: InstallerSessionRepository) {
+        val analysis = targetSession.analysisResults.firstOrNull() ?: return
+        val app = analysis.appEntities.firstOrNull()?.app
+        val base = app as? AppEntity.BaseEntity
+        val label = base?.label?.takeIf { it.isNotBlank() }
+            ?: app?.packageName
+            ?: analysis.packageName
+        val detail = base?.versionName?.takeIf { it.isNotBlank() }
+        val icon = analysis.displayIcon
+        val current = sessionManager.getForegroundRequest(requestId) ?: return
+        if (current.packageName != analysis.packageName ||
+            current.label != label ||
+            current.detail != detail && detail != null ||
+            icon != null && current.icon == null
+        ) {
+            sessionManager.updateForegroundRequest(requestId) { request ->
+                request.copy(
+                    packageName = analysis.packageName,
+                    label = label,
+                    detail = detail ?: request.detail,
+                    icon = icon ?: request.icon,
+                )
+            }
+        }
+    }
+
+    private fun handleBatchProgress(
+        requestId: String,
+        targetSession: InstallerSessionRepository,
+        progress: ProgressEntity,
+    ): Boolean {
+        if (batchTransitionPending) return true
+
+        when (progress) {
+            is ProgressEntity.UninstallReady -> {
+                if (batchAutoTriggered.add("$requestId:uninstall")) {
+                    val packageName = targetSession.uninstallInfo.value?.packageName
+                        ?: sessionManager.getForegroundRequest(requestId)?.packageName
+                    if (packageName.isNullOrBlank()) {
+                        scheduleBatchCompletion(false)
+                        return true
+                    }
+                    targetSession.uninstall(packageName)
+                }
+            }
+
+            is ProgressEntity.InstallAnalysedSuccess -> {
+                val mode = targetSession.config.installMode
+                val handledAutomatically = (mode == InstallMode.AutoDialog ||
+                    mode == InstallMode.AutoNotification) && targetSession.analysisResults.size == 1
+                if (!handledAutomatically && batchAutoTriggered.add("$requestId:install")) {
+                    targetSession.install(triggerAuth = true)
+                }
+            }
+
+            else -> Unit
+        }
+
+        val isTerminal = progress.isBatchTerminalProgress()
+        if (!isTerminal || batchTerminalHandled) return false
+        batchTerminalHandled = true
+        val success = when (progress) {
+            is ProgressEntity.InstallSuccess, is ProgressEntity.UninstallSuccess -> true
+            is ProgressEntity.InstallCompleted -> progress.results.isNotEmpty() && progress.results.all { it.success }
+            is ProgressEntity.Finish -> latestInstallResultProgress?.isInstallSuccess() == true ||
+                latestProgress is ProgressEntity.UninstallSuccess
+            else -> false
+        }
+        scheduleBatchCompletion(success)
+        return true
+    }
+
+    private fun ProgressEntity.isBatchTerminalProgress(): Boolean = this is ProgressEntity.InstallSuccess ||
+        this is ProgressEntity.InstallCompleted ||
+        this is ProgressEntity.InstallFailed ||
+        this is ProgressEntity.InstallAnalysedFailed ||
+        this is ProgressEntity.InstallAnalysedUnsupported ||
+        this is ProgressEntity.InstallResolvedFailed ||
+        this is ProgressEntity.UninstallSuccess ||
+        this is ProgressEntity.UninstallFailed ||
+        this is ProgressEntity.UninstallResolveFailed ||
+        this is ProgressEntity.Finish
+
+    private fun scheduleBatchCompletion(success: Boolean) {
+        if (batchTransitionPending) return
+        batchTransitionPending = true
+        lifecycleScope.launch {
+            completeCurrentBatchItem(success)
+        }
+    }
+
+    private fun completeCurrentBatchItem(success: Boolean) {
+        if (!batchRunning) {
+            batchTransitionPending = false
+            return
+        }
+        val completedId = batchCurrentId
+        val oldSession = session
+        job?.cancel()
+        job = null
+        session = null
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+        if (completedId != null) {
+            sessionManager.removeForegroundRequest(completedId)
+        }
+        oldSession?.close()
+        if (success) batchSuccessCount++ else batchFailureCount++
+        batchCurrentId = null
+        batchTerminalHandled = false
+        lifecycleScope.launch {
+            delay(120)
+            batchTransitionPending = false
+            startNextBatchItem()
+        }
+    }
+
+    private fun startNextBatchItem() {
+        if (!batchRunning) return
+        while (batchIndex + 1 < batchIds.size) {
+            batchIndex++
+            val nextId = batchIds[batchIndex]
+            val request = sessionManager.getForegroundRequest(nextId)
+            if (request != null && request.type == batchType) {
+                batchCurrentId = request.id
+                batchTerminalHandled = false
+                activateRequest(request, requestPermissionsBeforeStart = false)
+                return
+            }
+        }
+        finishBatch()
+    }
+
+    private fun finishBatch() {
+        batchRunning = false
+        batchTransitionPending = false
+        batchCurrentId = null
+        batchTerminalHandled = false
+        toast(getString(R.string.queue_batch_result, batchSuccessCount, batchFailureCount))
+
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isNotEmpty()) {
+            activateRequest(remaining.first(), requestPermissionsBeforeStart = true)
+            return
+        }
+        activeRequestId = null
+        session = null
+        sessionManager.setActiveForegroundRequest(null)
+        if (launchNextPendingConfirmation()) return
+        if (!isFinishing) finish()
+    }
+
+    private fun startBatch(type: ForegroundRequestType, selectedIds: Set<String>) {
+        if (batchRunning) return
+        val ids = sessionManager.foregroundRequests.value
+            .filter { it.type == type && it.id in selectedIds }
+            .map { it.id }
+        if (ids.isEmpty()) return
+        batchRunning = true
+        batchType = type
+        batchIds = ids
+        batchIndex = -1
+        batchCurrentId = null
+        batchSuccessCount = 0
+        batchFailureCount = 0
+        batchTerminalHandled = false
+        batchTransitionPending = false
+        batchAutoTriggered.clear()
+        startNextBatchItem()
+    }
+
+    private fun selectRequest(requestId: String) {
+        if (batchRunning) return
+        if (requestId == activeRequestId && session != null) return
+        val request = sessionManager.getForegroundRequest(requestId) ?: return
+        activateRequest(request, requestPermissionsBeforeStart = true)
+    }
+
+    private fun handleActiveRequestFinished(requestId: String?) {
+        if (batchRunning && activeRequestId == requestId) {
+            if (!batchTerminalHandled) {
+                batchTerminalHandled = true
+                scheduleBatchCompletion(false)
+            }
+            return
+        }
+        val finishedId = requestId ?: activeRequestId
+        if (finishedId != null) {
+            sessionManager.removeForegroundRequest(finishedId)
+        }
+        job?.cancel()
+        job = null
+        session = null
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+
+        if (launchNextPendingConfirmation()) return
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isNotEmpty()) {
+            activateRequest(remaining.first(), requestPermissionsBeforeStart = true)
+        } else if (!isFinishing) {
+            finishWithInstallResultIfRequested()
+        }
+    }
+
+    private fun handleSystemConfirmationFinished() {
+        if (launchNextPendingConfirmation()) return
+        systemConfirmActive = false
+        val pendingId = activeRequestId
+        if (pendingId != null && sessionManager.getForegroundRequest(pendingId) != null) {
+            handleActiveRequestFinished(pendingId)
+            return
+        }
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isNotEmpty()) {
+            activateRequest(remaining.first(), requestPermissionsBeforeStart = true)
+            return
+        }
+        if (!isFinishing) {
+            finishWithInstallResultIfRequested()
+        }
+    }
+
+    private fun clearForegroundRequests() {
+        sessionManager.foregroundRequests.value.forEach {
+            sessionManager.removeForegroundRequest(it.id)
+        }
+        sessionManager.setActiveForegroundRequest(null)
     }
 
     private suspend fun recoverFromAndroid17SelfUpdate(): Boolean {
@@ -209,8 +759,6 @@ class InstallerActivity :
             return
         }
         Timber.d("checkPermissionsAndStartProcess: Starting permission check flow.")
-
-        // Call the manager to request permissions and handle the results in the callbacks.
         permissionRequester.requestEssentialPermissions(
             onGranted = {
                 Timber.d("All essential permissions are granted.")
@@ -218,20 +766,15 @@ class InstallerActivity :
                     PackageInstallerHidden.ACTION_CONFIRM_INSTALL,
                     PackageInstallerHidden.ACTION_CONFIRM_PERMISSIONS,
                     PackageInstallerHidden.ACTION_CONFIRM_PRE_APPROVAL,
-                    -> resolveConfirm(
-                        intent,
-                        confirmCallerUid,
-                    )
+                    -> resolveConfirm(intent, confirmCallerUid)
 
                     else -> {
-                        Timber.d("onCreate: Dispatching resolveInstall")
+                        Timber.d("checkPermissionsAndStartProcess: Dispatching resolveInstall")
                         session?.resolveInstall(this)
                     }
                 }
             },
             onDenied = { reason ->
-                // This is called if any permission is denied.
-                // The 'reason' enum tells you which one failed.
                 when (reason) {
                     PermissionType.NOTIFICATION -> {
                         Timber.w("Notification permission was denied.")
@@ -250,12 +793,12 @@ class InstallerActivity :
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        val currentId = session?.id
-        outState.putString(KEY_INSTALLER_ID, currentId)
+        outState.putString(KEY_INSTALLER_ID, session?.id)
+        outState.putString(KEY_ACTIVE_REQUEST_ID, activeRequestId)
         outState.putBoolean(KEY_RETURN_INSTALL_RESULT_REQUESTED, returnInstallResultRequested)
         outState.putBoolean(KEY_RESULT_ALREADY_FINISHED, resultAlreadyFinished)
         outState.putInt(KEY_CONFIRM_CALLER_UID, confirmCallerUid)
-        Timber.d("onSaveInstanceState: Saving id: $currentId")
+        Timber.d("onSaveInstanceState: Saving id: ${session?.id}, request=$activeRequestId")
         super.onSaveInstanceState(outState)
     }
 
@@ -272,9 +815,8 @@ class InstallerActivity :
 
         if (isSystemConfirmAction) {
             val sysSessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
-
             if (sysSessionId != -1) {
-                val currentSession = this.session
+                val currentSession = session
                 val activeConfirmationId = currentSession?.confirmationState?.value?.sessionIdOrNull()
                 val isOwnPlatformSession = currentSession != null &&
                     sysSessionId in currentSession.activePlatformSessionIds.value
@@ -289,66 +831,60 @@ class InstallerActivity :
                         Intent(intent).apply { removeExtra(KEY_INSTALLER_ID) },
                         incomingCallerUid,
                     )
-                    Timber.d(
-                        "onNewIntent: Deferred platform confirmation $sysSessionId while " +
-                            "session ${currentSession?.id} is active.",
-                    )
+                    Timber.d("onNewIntent: Deferred platform confirmation $sysSessionId while session is active.")
                     return
                 }
 
                 this.intent = intent
                 confirmCallerUid = incomingCallerUid
+                systemConfirmActive = true
                 val requestType = intent.confirmationRequestType()
-                // Route the system confirmation request to the currently active session if one exists.
-                // This bridges the gap between the suspended commit coroutine and the system UI request.
                 if (currentSession != null) {
                     Timber.d("onNewIntent: Sending confirm request to ACTIVE session [id=${currentSession.id}]")
-                    currentSession.resolveConfirmInstall(
-                        this,
-                        sysSessionId,
-                        requestType,
-                        incomingCallerUid,
-                    )
+                    currentSession.resolveConfirmInstall(this, sysSessionId, requestType, incomingCallerUid)
                 } else {
-                    // Fallback: Restore or create a new session if this confirmation was triggered
-                    // without an active foreground installation process (e.g., silent background trigger).
                     Timber.d("onNewIntent: No active session found. Restoring for system confirm.")
-                    restoreInstaller()
-                    session?.resolveConfirmInstall(
-                        this,
-                        sysSessionId,
-                        requestType,
-                        incomingCallerUid,
-                    )
+                    restoreLegacySession(null, systemConfirm = true)
+                    session?.resolveConfirmInstall(this, sysSessionId, requestType, incomingCallerUid)
                 }
             } else {
                 Timber.e("onNewIntent: ${intent.action} intent missing EXTRA_SESSION_ID")
                 finishWithInstallResultIfRequested()
             }
-        } else {
-            when (incomingInstallPolicy(intent)) {
-                IncomingInstallPolicy.HandleNow -> Unit
-
-                IncomingInstallPolicy.Enqueue -> {
-                    sessionManager.enqueueForegroundInstall(Intent(intent).apply { removeExtra(KEY_INSTALLER_ID) })
-                    Timber.d("onNewIntent: Deferred foreground install intent.")
-                    return
-                }
-
-                IncomingInstallPolicy.RejectWhileResultPending -> {
-                    Timber.w("onNewIntent: Ignoring foreground install intent while result-bound install is active.")
-                    toast(R.string.installer_result_pending)
-                    return
-                }
-            }
-
-            // Proceed with normal intent resolution for standard APK installations.
-            this.intent = intent
-            updateReturnResultStateFromIntent(intent)
-            restoreInstaller()
-            Timber.d("onNewIntent: Dispatching resolveInstall")
-            session?.resolveInstall(this)
+            return
         }
+
+        if (sessionFeedbackRejectsResultIntent(intent)) {
+            return
+        }
+
+        this.intent = intent
+        val request = createForegroundRequest(intent)
+        sessionManager.addForegroundRequest(request)
+        Timber.d("onNewIntent: Added foreground request ${request.id} type=${request.type}")
+
+        if (batchRunning) {
+            Timber.d("onNewIntent: Batch is running; request queued without interrupting.")
+            return
+        }
+        if (activeRequestId == null || session == null) {
+            activateRequest(request, requestPermissionsBeforeStart = true)
+        }
+    }
+
+    private fun sessionFeedbackRejectsResultIntent(newIntent: Intent): Boolean {
+        if (session == null || !latestProgress.isActiveInstallProgress()) return false
+        val activeRequest = activeRequestId?.let { sessionManager.getForegroundRequest(it) }
+        if (activeRequest != null && activeRequest.type != ForegroundRequestType.INSTALL) return false
+        val currentWantsResult = activeRequest?.returnInstallResultRequested
+            ?: shouldReturnInstallResult()
+        val nextWantsResult = newIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)
+        if (currentWantsResult || nextWantsResult) {
+            Timber.w("onNewIntent: Ignoring foreground install intent while result-bound install is active.")
+            toast(R.string.installer_result_pending)
+            return true
+        }
+        return false
     }
 
     override fun onStop() {
@@ -358,70 +894,49 @@ class InstallerActivity :
             Timber.d("onStop: Ignored background trigger due to active biometric authentication.")
             return
         }
-        // Check if the screen is currently on.
-        // If the screen is off, onStop is triggered by locking the device.
-        // We explicitly want to ignore this case.
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
         val isScreenOn = powerManager.isInteractive
-
         if (!isScreenOn) {
-            // The screen is turned off (locked), do nothing.
             Timber.d("onStop: Screen is turned off. Ignoring.")
             return
         }
-        // Only strictly interpret as user leaving when not finishing and not changing configurations (e.g., rotation)
         if (!isFinishing && !isChangingConfigurations && !isRequestingPermission) {
-            session?.let { session ->
-                if (session.closeRequested.value) {
+            session?.let { currentSession ->
+                if (currentSession.closeRequested.value) {
                     Timber.d("onStop: Close already requested. Ignoring background trigger.")
                     return
                 }
-
-                // If using session install, we don't hide UI since oems have different package installer impls
-                // if (session.config.authorizer == ConfigEntity.Authorizer.None) return
-
                 val currentProgress = latestProgress
-
                 if (currentProgress is ProgressEntity.InstallConfirming) {
-                    val details = session.confirmationDetails.value
+                    val details = currentSession.confirmationDetails.value
                     if (details != null) {
                         if (!details.isCallerVerified) {
-                            Timber.w(
-                                "onStop: Closing unverified confirmation UI without rejecting " +
-                                    "system session ${details.sessionId}.",
-                            )
-                            session.close()
+                            Timber.w("onStop: Closing unverified confirmation UI without rejecting.")
+                            currentSession.close()
                             return
                         }
-                        Timber.d(
-                            "onStop: User left install confirmation. Denying system session ${details.sessionId}, " +
-                                "requestType=${details.requestType}, source=${details.sourceAppLabel}",
-                        )
-                        session.approveConfirmation(details.sessionId, false)
+                        Timber.d("onStop: User left install confirmation. Denying system session ${details.sessionId}.")
+                        currentSession.approveConfirmation(details.sessionId, false)
                     } else {
-                        Timber.w("onStop: User left install confirmation without details. Closing repository.")
-                        session.close()
+                        currentSession.close()
                     }
                     return
                 }
-
                 val isRunning = currentProgress is ProgressEntity.InstallResolving ||
                     currentProgress is ProgressEntity.InstallAnalysing ||
                     currentProgress is ProgressEntity.InstallPreparing ||
                     currentProgress is ProgressEntity.Installing ||
-                    currentProgress is ProgressEntity.InstallingModule
-
-                // If the task is still running and hasn't finished or errored
+                    currentProgress is ProgressEntity.InstallingModule ||
+                    currentProgress is ProgressEntity.UninstallResolving ||
+                    currentProgress is ProgressEntity.Uninstalling
                 if (isRunning) {
                     Timber.d("onStop: User left activity while running. Triggering background mode.")
-                    session.background(true)
-                } else { // If the task has finished or errored
+                    currentSession.background(true)
+                } else {
                     if (disableNotificationOnDismiss) {
-                        Timber.d("onStop: Task finished and disableNotificationOnDismiss is true. Closing.")
-                        session.close()
+                        currentSession.close()
                     } else {
-                        Timber.d("onStop: Task finished and disableNotificationOnDismiss is false. Triggering background mode.")
-                        session.background(true)
+                        currentSession.background(true)
                     }
                 }
             }
@@ -438,118 +953,19 @@ class InstallerActivity :
         super.onDestroy()
     }
 
-    private fun restoreInstaller(savedInstanceState: Bundle? = null) {
-        val sessionId =
-            if (savedInstanceState ==
-                null
-            ) {
-                intent?.getStringExtra(KEY_INSTALLER_ID)
-            } else {
-                savedInstanceState.getString(KEY_INSTALLER_ID)
-            }
-        Timber.d("restoreInstaller: Attempting to restore with id: $sessionId")
-
-        if (this.session != null && this.session?.id == sessionId) {
-            Timber.d("restoreInstaller: Current installer already matches id $sessionId. Skipping.")
-            return
-        }
-
-        job?.cancel()
-        Timber.d("restoreInstaller: Old job cancelled. Getting new installer instance.")
-
-        val session = sessionManager.getOrCreate(sessionId)
-        session.background(false)
-        this.session = session
-        latestInstallResultProgress = null
-        intent?.putExtra(KEY_INSTALLER_ID, session.id)
-
-        Timber.d("restoreInstaller: New installer instance [id=${session.id}] set. Starting collectors.")
-
-        val scope = CoroutineScope(Dispatchers.Main.immediate)
-        job = scope.launch {
-            launch {
-                session.progress.collect { progress ->
-                    Timber.d("[id=${session.id}] Activity collected progress: ${progress::class.simpleName}")
-                    updateLatestInstallResultProgress(progress)
-                    latestProgress = progress
-                    handleUnknownSourceInstallPermission(progress)
-                    if (shouldReturnInstallResult() && progress.isInstallTerminalResult()) {
-                        Timber.d("[id=${session.id}] Result-bound install terminal state detected. Returning result.")
-                        sessionManager.clearForegroundInstallQueue()
-                        finishWithInstallResultIfRequested(closeSession = true)
-                        return@collect
-                    }
-                    if (progress is ProgressEntity.Finish) {
-                        Timber.d("[id=${session.id}] Finish progress detected, finishing activity.")
-                        if (shouldReturnInstallResult()) {
-                            sessionManager.clearForegroundInstallQueue()
-                            finishWithInstallResultIfRequested()
-                        } else if (!launchNextPendingConfirmation() &&
-                            !launchNextPendingInstall() &&
-                            !this@InstallerActivity.isFinishing
-                        ) {
-                            this@InstallerActivity.finish()
-                        }
-                    }
-                }
-            }
-            launch {
-                session.background.collect { isBackground ->
-                    Timber.d("[id=${session.id}] Activity collected background: $isBackground")
-                    if (isBackground) {
-                        if (launchSelfUnknownSourceSettingsIfNeeded()) {
-                            Timber.d("[id=${session.id}] Background request ignored while opening install source settings.")
-                            session.background(false)
-                            return@collect
-                        }
-                        if (shouldReturnInstallResult()) {
-                            Timber.d("[id=${session.id}] Result-bound install is backgrounded. Waiting for final result.")
-                            return@collect
-                        }
-                        if (launchNextPendingConfirmation() || launchNextPendingInstall()) {
-                            Timber.d("[id=${session.id}] Background mode released foreground slot for deferred install.")
-                            return@collect
-                        }
-                        Timber.d("[id=${session.id}] Background mode detected, finishing activity.")
-                        finishWithInstallResultIfRequested()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun incomingInstallPolicy(newIntent: Intent): IncomingInstallPolicy {
-        if (session == null || !latestProgress.isActiveInstallProgress()) {
-            return IncomingInstallPolicy.HandleNow
-        }
-
-        val currentWantsResult = shouldReturnInstallResult()
-        val nextWantsResult = newIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)
-
-        return if (currentWantsResult || nextWantsResult) {
-            IncomingInstallPolicy.RejectWhileResultPending
-        } else {
-            IncomingInstallPolicy.Enqueue
-        }
-    }
-
-    private fun launchNextPendingInstall(): Boolean {
-        val nextIntent = sessionManager.takeNextForegroundInstall() ?: return false
-        Timber.d("Launching deferred foreground install intent.")
-        intent = nextIntent
-        updateReturnResultStateFromIntent(nextIntent)
-        restoreInstaller()
-        checkPermissionsAndStartProcess()
-        return true
-    }
-
     private fun launchNextPendingConfirmation(): Boolean {
-        val (nextIntent, callerUid) =
-            sessionManager.takeNextForegroundConfirmation() ?: return false
+        val (nextIntent, callerUid) = sessionManager.takeNextForegroundConfirmation() ?: return false
         Timber.d("Launching deferred platform confirmation.")
-        intent = nextIntent
+        job?.cancel()
+        job = null
+        this.intent = nextIntent
         confirmCallerUid = callerUid
-        restoreInstaller()
+        systemConfirmActive = true
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+        returnInstallResultRequested = false
+        resultAlreadyFinished = false
+        restoreLegacySession(nextIntent.getStringExtra(KEY_INSTALLER_ID), systemConfirm = true)
         checkPermissionsAndStartProcess()
         return true
     }
@@ -568,22 +984,23 @@ class InstallerActivity :
         this is ProgressEntity.InstallCompleted ||
         this is ProgressEntity.InstallFailed ||
         this is ProgressEntity.InstallSuccess ||
-        this is ProgressEntity.InstallingModule
+        this is ProgressEntity.InstallingModule ||
+        this is ProgressEntity.UninstallResolving ||
+        this is ProgressEntity.UninstallReady ||
+        this is ProgressEntity.Uninstalling ||
+        this is ProgressEntity.UninstallSuccess ||
+        this is ProgressEntity.UninstallFailed ||
+        this is ProgressEntity.UninstallResolveFailed
 
     private fun resolveConfirm(intent: Intent, callerUid: Int) {
-        val sessionId = intent.getIntExtra(
-            PackageInstaller.EXTRA_SESSION_ID,
-            -1,
-        )
-
+        val sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
         if (sessionId == -1) {
             Timber.e("${intent.action} intent missing EXTRA_SESSION_ID")
             finishWithInstallResultIfRequested()
             return
         }
-
         val requestType = intent.confirmationRequestType()
-        Timber.d("onCreate: Dispatching resolveConfirmInstall for session $sessionId, type=$requestType")
+        Timber.d("Dispatching resolveConfirmInstall for session $sessionId, type=$requestType")
         session?.resolveConfirmInstall(this, sessionId, requestType, callerUid)
     }
 
@@ -604,19 +1021,16 @@ class InstallerActivity :
             unknownSourceSettingsLaunchedForFailure = false
             return
         }
-
         if (unknownSourceSettingsLaunchedForFailure) return
-
         unknownSourceSettingsLaunchedForFailure = true
         launchUnknownSourceSettings()
     }
 
     private fun launchSelfUnknownSourceSettingsIfNeeded(): Boolean {
-        val session = session ?: return false
-        if (session.config.authorizer != Authorizer.None) return false
+        val currentSession = session ?: return false
+        if (currentSession.config.authorizer != Authorizer.None) return false
         if (deviceCapabilityProvider.isSystemApp) return false
         if (packageManager.canRequestPackageInstalls()) return false
-
         launchUnknownSourceSettings()
         return true
     }
@@ -627,10 +1041,8 @@ class InstallerActivity :
             Timber.d("Unknown source settings request already active. Ignoring duplicate launch.")
             return
         }
-
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
             .setData("package:$packageName".toUri())
-
         isRequestingPermission = true
         runCatching {
             unknownSourceSettingsLauncher.launch(intent)
@@ -644,6 +1056,23 @@ class InstallerActivity :
     private fun Intent.isSystemConfirmAction(): Boolean = action == PackageInstallerHidden.ACTION_CONFIRM_INSTALL ||
         action == PackageInstallerHidden.ACTION_CONFIRM_PERMISSIONS ||
         action == PackageInstallerHidden.ACTION_CONFIRM_PRE_APPROVAL
+
+    private fun Intent.isUninstallIntent(): Boolean =
+        getBooleanExtra(ActivityContracts.EXTRA_UNINSTALL_REQUEST, false) ||
+            action == Intent.ACTION_DELETE ||
+            action == Intent.ACTION_UNINSTALL_PACKAGE ||
+            action == Intent.ACTION_SHOW_APP_INFO
+
+    private fun Intent.extractUninstallPackageName(): String? {
+        if (action == Intent.ACTION_SHOW_APP_INFO) {
+            return getStringExtra(Intent.EXTRA_PACKAGE_NAME)
+        }
+        getStringExtra(EXTRA_PACKAGE_NAME)?.let { if (it.isNotBlank()) return it }
+        @Suppress("DEPRECATION")
+        val isUninstallAction = action == Intent.ACTION_UNINSTALL_PACKAGE || action == Intent.ACTION_DELETE
+        if (!isUninstallAction) return null
+        return data?.schemeSpecificPart
+    }
 
     private fun Intent.confirmationRequestType(): ConfirmationRequestType = when (action) {
         PackageInstallerHidden.ACTION_CONFIRM_PERMISSIONS -> ConfirmationRequestType.PERMISSIONS
@@ -704,7 +1133,6 @@ class InstallerActivity :
         if (closeSession) {
             session?.close()
         }
-
         if (!isFinishing) finish()
     }
 
@@ -722,7 +1150,7 @@ class InstallerActivity :
         this is ProgressEntity.InstallAnalysedFailed ||
         this is ProgressEntity.InstallAnalysedUnsupported ||
         this is ProgressEntity.InstallResolvedFailed ||
-        (this is ProgressEntity.InstallCompleted && !results.all { it.success })
+        (this is ProgressEntity.InstallCompleted && results.isNotEmpty() && !results.all { it.success })
 
     private fun installFailureLegacyCode(progress: ProgressEntity?): Int = (session?.error as? InstallException)?.errorType?.legacyCode
         ?: (
@@ -734,9 +1162,11 @@ class InstallerActivity :
 
     private fun showContent() {
         setContent {
-            val session = session ?: return@setContent
-            val background by session.background.collectAsState(false)
-            val progress by session.progress.collectAsState(ProgressEntity.Ready)
+            val currentSession = session ?: return@setContent
+            val requests by sessionManager.foregroundRequests.collectAsState()
+            val managerActiveId by sessionManager.activeForegroundRequestId.collectAsState()
+            val background by currentSession.background.collectAsState(false)
+            val progress by currentSession.progress.collectAsState(ProgressEntity.Ready)
 
             if (background || progress is ProgressEntity.Ready || progress is ProgressEntity.InstallResolving ||
                 progress is ProgressEntity.Finish
@@ -744,7 +1174,26 @@ class InstallerActivity :
                 return@setContent
             }
 
-            InstallerActivityContent(session = session, themeStateProvider = themeStateProvider)
+            val queueHost = if (systemConfirmActive || batchRunning) {
+                null
+            } else {
+                ForegroundQueueHost(
+                    state = ForegroundQueueUiState(
+                        requests = requests,
+                        activeRequestId = managerActiveId ?: activeRequestId,
+                        batchRunning = batchRunning,
+                    ),
+                    actions = ForegroundQueueUiActions(
+                        onSelectRequest = ::selectRequest,
+                        onBatchExecute = ::startBatch,
+                    ),
+                )
+            }
+            InstallerActivityContent(
+                session = currentSession,
+                themeStateProvider = themeStateProvider,
+                queueHost = queueHost,
+            )
         }
     }
 
@@ -759,10 +1208,6 @@ class InstallerActivity :
         Timber.d("$tag: Flags: ${Integer.toHexString(intent.flags)}")
         intent.extras?.let { extras ->
             for (key in extras.keySet()) {
-                // Use get(key) instead of getString(key) to avoid ClassCastException
-                // on non-string values (e.g. SESSION_ID is an Integer).
-                // Although get(key) is deprecated in newer APIs, it is the only way
-                // to generically log unknown types without suppressions or reflection.
                 val value =
                     @Suppress("DEPRECATION")
                     extras.get(key)

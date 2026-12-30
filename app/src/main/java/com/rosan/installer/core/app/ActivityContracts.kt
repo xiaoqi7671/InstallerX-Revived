@@ -8,4 +8,5 @@ object ActivityContracts {
     const val UNINSTALLER_ACTIVITY = "com.rosan.installer.ui.activity.UninstallerActivity"
     const val KEY_INSTALLER_ID = "installer_id"
     const val KEY_UNINSTALLER_ID = "uninstaller_id"
+    const val EXTRA_UNINSTALL_REQUEST = "com.rosan.installer.extra.UNINSTALL_REQUEST"
 }

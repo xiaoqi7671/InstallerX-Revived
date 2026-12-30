@@ -31,10 +31,15 @@ class UninstallResolver(
 ) {
     data class Result(val config: ConfigModel, val uninstallInfo: UninstallInfo)
 
-    suspend fun resolve(activity: Activity, sessionId: String, packageName: String): Result {
-        val userId = resolveUninstallUser(activity.intent)
+    suspend fun resolve(
+        activity: Activity,
+        sessionId: String,
+        packageName: String,
+        rawIntent: Intent = activity.intent,
+    ): Result {
+        val userId = resolveUninstallUser(rawIntent)
         val prefs = appSettingsRepo.preferencesFlow.first()
-        val preferredConfig = configResolver.resolve(activity).withUninstallAuthorizer(
+        val preferredConfig = configResolver.resolve(activity, rawIntent).withUninstallAuthorizer(
             prefs.uninstallAuthorizer,
             prefs.uninstallCustomCommand,
         )
@@ -58,7 +63,7 @@ class UninstallResolver(
         val appInfo = checkNotNull(packageInfo.applicationInfo) { "Missing application info for $packageName" }
         val isArchived = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && appInfo.isArchived
 
-        val requestedUninstallFlags = resolveRequestedUninstallFlags(activity)
+        val requestedUninstallFlags = resolveRequestedUninstallFlags(rawIntent)
         val config = if (requestedUninstallFlags != 0) {
             resolvedConfig.copy(
                 uninstallFlags = resolvedConfig.uninstallFlags or requestedUninstallFlags,
@@ -96,10 +101,10 @@ class UninstallResolver(
         )
     }
 
-    private fun resolveRequestedUninstallFlags(activity: Activity): Int {
+    private fun resolveRequestedUninstallFlags(intent: Intent): Int {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return 0
 
-        val requestDeleteFlags = activity.intent.getIntExtra(PackageInstallerHidden.EXTRA_DELETE_FLAGS, 0)
+        val requestDeleteFlags = intent.getIntExtra(PackageInstallerHidden.EXTRA_DELETE_FLAGS, 0)
         val allowedRequestFlags = UninstallFlags.DELETE_ARCHIVE or UninstallFlags.DELETE_KEEP_DATA
         return requestDeleteFlags and allowedRequestFlags
     }

@@ -1045,4 +1045,19 @@
     <string name="network_app_name_resources">解析 APK 资源</string>
     <string name="network_app_name_server_desc">使用服务器文件名，分析更快。</string>
     <string name="network_app_name_resources_desc">从 APK 资源读取应用名称，分析可能较慢。</string>
+
+    <string name="queue_previous_request">上一个请求</string>
+    <string name="queue_next_request">下一个请求</string>
+    <string name="queue_previous_page">上一页</string>
+    <string name="queue_next_page">下一页</string>
+    <string name="queue_all_requests">共 %1$d 个请求</string>
+    <string name="queue_selected_count">已选 %1$d 项</string>
+    <string name="queue_page_indicator">第 %1$d / %2$d 页</string>
+    <string name="queue_install_selected">安装所选 (%1$d)</string>
+    <string name="queue_uninstall_selected">卸载所选 (%1$d)</string>
+    <string name="queue_multi_select">多选</string>
+    <string name="queue_select_all">全选</string>
+    <string name="queue_invert_selection">反选</string>
+    <string name="queue_single_mode">单选</string>
+    <string name="queue_batch_result">批量处理完成：成功 %1$d 项，失败 %2$d 项</string>
 </resources>

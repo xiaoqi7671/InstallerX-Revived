@@ -119,6 +119,7 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
 
                 PositionDialog(
                     useBlur = useBlur,
+                    queueEnabled = stage !is InstallerStage.InstallConfirm,
                     onDismissRequest = {
                         val currentUiState = viewModel.uiState.value
                         val currentStage = currentUiState.stage

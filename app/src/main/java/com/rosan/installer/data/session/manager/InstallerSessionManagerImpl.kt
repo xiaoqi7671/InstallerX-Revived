@@ -6,11 +6,16 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.rosan.installer.data.session.repository.InstallerSessionRepositoryImpl
+import com.rosan.installer.domain.session.model.ForegroundRequest
 import com.rosan.installer.domain.session.repository.InstallerSessionManager
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.framework.service.InstallerService
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import timber.log.Timber
 
 /**
@@ -22,10 +27,15 @@ class InstallerSessionManagerImpl(private val context: Context) : InstallerSessi
     // Thread-safe map to store active installer sessions
     private val sessions = ConcurrentHashMap<String, InstallerSessionRepositoryImpl>()
 
-    // Queue for deferred foreground installs
-    private val foregroundInstallQueue = ArrayDeque<Intent>()
+    private val _foregroundRequests = MutableStateFlow<List<ForegroundRequest>>(emptyList())
+    override val foregroundRequests: StateFlow<List<ForegroundRequest>> = _foregroundRequests.asStateFlow()
+
+    private val _activeForegroundRequestId = MutableStateFlow<String?>(null)
+    override val activeForegroundRequestId: StateFlow<String?> = _activeForegroundRequestId.asStateFlow()
+
+    // Platform confirmations stay separate: they are bound to a platform session and are never
+    // offered to the batch install/uninstall UI.
     private val foregroundConfirmationQueue = ArrayDeque<Pair<Intent, Int>>()
-    private val foregroundUninstallQueue = ArrayDeque<Intent>()
 
     /**
      * Retrieves an existing session or creates a new one.
@@ -65,25 +75,46 @@ class InstallerSessionManagerImpl(private val context: Context) : InstallerSessi
      */
     fun getAllSessions(): List<InstallerSessionRepositoryImpl> = sessions.values.toList()
 
-    override fun enqueueForegroundInstall(intent: Intent) {
-        synchronized(foregroundInstallQueue) {
-            foregroundInstallQueue.addLast(Intent(intent))
-            Timber.d("InstallerSessionManager: Foreground install deferred. Pending count=${foregroundInstallQueue.size}")
+    override fun addForegroundRequest(request: ForegroundRequest) {
+        _foregroundRequests.update { current ->
+            if (current.any { it.id == request.id }) current else current + request
+        }
+        Timber.d(
+            "InstallerSessionManager: Foreground request added id=${request.id} type=${request.type} " +
+                "pending=${_foregroundRequests.value.size}",
+        )
+    }
+
+    override fun getForegroundRequest(id: String): ForegroundRequest? =
+        _foregroundRequests.value.firstOrNull { it.id == id }
+
+    override fun updateForegroundRequest(id: String, update: (ForegroundRequest) -> ForegroundRequest) {
+        _foregroundRequests.update { current ->
+            val index = current.indexOfFirst { it.id == id }
+            if (index < 0) return@update current
+            val old = current[index]
+            val next = update(old)
+            if (next == old) current else current.toMutableList().also { it[index] = next }
         }
     }
 
-    override fun takeNextForegroundInstall(): Intent? = synchronized(foregroundInstallQueue) {
-        foregroundInstallQueue.removeFirstOrNull()?.also {
-            Timber.d("InstallerSessionManager: Foreground install dequeued. Pending count=${foregroundInstallQueue.size}")
+    override fun removeForegroundRequest(id: String): ForegroundRequest? {
+        var removed: ForegroundRequest? = null
+        _foregroundRequests.update { current ->
+            val index = current.indexOfFirst { it.id == id }
+            if (index < 0) return@update current
+            removed = current[index]
+            current.toMutableList().also { it.removeAt(index) }
         }
+        removed?.let {
+            Timber.d("InstallerSessionManager: Foreground request removed id=$id pending=${_foregroundRequests.value.size}")
+        }
+        return removed
     }
 
-    override fun clearForegroundInstallQueue() {
-        synchronized(foregroundInstallQueue) {
-            val count = foregroundInstallQueue.size
-            foregroundInstallQueue.clear()
-            Timber.d("InstallerSessionManager: Foreground install queue cleared. Removed count=$count")
-        }
+    override fun setActiveForegroundRequest(id: String?) {
+        _activeForegroundRequestId.value = id
+        Timber.d("InstallerSessionManager: Active foreground request id=$id")
     }
 
     override fun enqueueForegroundConfirmation(intent: Intent, callerUid: Int) {
@@ -102,19 +133,6 @@ class InstallerSessionManagerImpl(private val context: Context) : InstallerSessi
                 "InstallerSessionManager: Confirmation dequeued. " +
                     "Pending count=${foregroundConfirmationQueue.size}",
             )
-        }
-    }
-
-    override fun enqueueForegroundUninstall(intent: Intent) {
-        synchronized(foregroundUninstallQueue) {
-            foregroundUninstallQueue.addLast(Intent(intent))
-            Timber.d("InstallerSessionManager: Foreground uninstall deferred. Pending count=${foregroundUninstallQueue.size}")
-        }
-    }
-
-    override fun takeNextForegroundUninstall(): Intent? = synchronized(foregroundUninstallQueue) {
-        foregroundUninstallQueue.removeFirstOrNull()?.also {
-            Timber.d("InstallerSessionManager: Foreground uninstall dequeued. Pending count=${foregroundUninstallQueue.size}")
         }
     }
 

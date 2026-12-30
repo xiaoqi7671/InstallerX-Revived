@@ -3,21 +3,28 @@
 package com.rosan.installer.domain.session.repository
 
 import android.content.Intent
+import com.rosan.installer.domain.session.model.ForegroundRequest
+import kotlinx.coroutines.flow.StateFlow
 
 interface InstallerSessionManager {
     fun getOrCreate(id: String?): InstallerSessionRepository
 
-    fun enqueueForegroundInstall(intent: Intent)
+    /** Unified foreground queue containing both install and uninstall requests. */
+    val foregroundRequests: StateFlow<List<ForegroundRequest>>
 
-    fun takeNextForegroundInstall(): Intent?
+    val activeForegroundRequestId: StateFlow<String?>
 
-    fun clearForegroundInstallQueue()
+    fun addForegroundRequest(request: ForegroundRequest)
+
+    fun getForegroundRequest(id: String): ForegroundRequest?
+
+    fun updateForegroundRequest(id: String, update: (ForegroundRequest) -> ForegroundRequest)
+
+    fun removeForegroundRequest(id: String): ForegroundRequest?
+
+    fun setActiveForegroundRequest(id: String?)
 
     fun enqueueForegroundConfirmation(intent: Intent, callerUid: Int)
 
     fun takeNextForegroundConfirmation(): Pair<Intent, Int>?
-
-    fun enqueueForegroundUninstall(intent: Intent)
-
-    fun takeNextForegroundUninstall(): Intent?
 }

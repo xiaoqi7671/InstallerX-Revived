@@ -3,6 +3,7 @@
 package com.rosan.installer.domain.session.repository
 
 import android.app.Activity
+import android.content.Intent
 import android.content.IntentSender
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.source.DataEntity
@@ -47,7 +48,7 @@ interface InstallerSessionRepository : Closeable {
      * Resolves information for a package to be installed.
      * @param activity The activity to use for resolving.
      */
-    fun resolveInstall(activity: Activity)
+    fun resolveInstall(activity: Activity, intent: Intent = activity.intent)
 
     fun analyse()
 
@@ -64,7 +65,7 @@ interface InstallerSessionRepository : Closeable {
      * Resolves information for a package to be uninstalled.
      * @param packageName The package name to uninstall.
      */
-    fun resolveUninstall(activity: Activity, packageName: String)
+    fun resolveUninstall(activity: Activity, packageName: String, intent: Intent = activity.intent)
 
     fun uninstall(packageName: String)
 

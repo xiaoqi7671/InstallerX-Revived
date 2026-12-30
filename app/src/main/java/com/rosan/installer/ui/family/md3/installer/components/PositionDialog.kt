@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.md3.installer.components
 
 import androidx.compose.animation.animateContentSize
@@ -19,8 +21,10 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.rosan.installer.ui.family.md3.installer.queue.ForegroundQueueDialogShell
+import com.rosan.installer.ui.feature.queue.LocalForegroundQueue
 import com.rosan.installer.ui.util.WindowBlurEffect
 
 @Composable
@@ -41,6 +47,7 @@ fun PositionDialog(
     modifier: Modifier = Modifier,
     properties: DialogProperties = DialogProperties(),
     useBlur: Boolean = false,
+    queueEnabled: Boolean = true,
     onDismissRequest: () -> Unit,
     shape: Shape = AlertDialogDefaults.shape,
     containerColor: Color = AlertDialogDefaults.containerColor,
@@ -67,154 +74,272 @@ fun PositionDialog(
     centerButton: @Composable (() -> Unit)? = null,
     rightButton: @Composable (() -> Unit)? = null,
 ) {
-    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+    val queueHost = LocalForegroundQueue.current
+    val queueActive = queueEnabled &&
+        queueHost != null &&
+        !queueHost.state.batchRunning &&
+        queueHost.state.requests.size > 1
+    var multiExpanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(queueActive) {
+        if (!queueActive) multiExpanded = false
+    }
+
+    Dialog(
+        onDismissRequest = {
+            if (queueActive && multiExpanded) {
+                multiExpanded = false
+            } else {
+                onDismissRequest()
+            }
+        },
+        properties = if (queueActive) {
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        } else {
+            properties
+        },
+    ) {
         WindowBlurEffect(useBlur = useBlur)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(null) {
-                    detectTapGestures(onTap = {
-                        onDismissRequest()
-                    })
-                },
-        ) {
+        if (queueActive && queueHost != null) {
+            ForegroundQueueDialogShell(
+                host = queueHost,
+                multiExpanded = multiExpanded,
+                onMultiExpandedChange = { multiExpanded = it },
+                onDismissRequest = onDismissRequest,
+            ) {
+                PositionDialogCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = shape,
+                    containerColor = containerColor,
+                    iconContentColor = iconContentColor,
+                    titleContentColor = titleContentColor,
+                    textContentColor = textContentColor,
+                    tonalElevation = tonalElevation,
+                    leftIcon = leftIcon,
+                    centerIcon = centerIcon,
+                    rightIcon = rightIcon,
+                    leftTitle = leftTitle,
+                    centerTitle = centerTitle,
+                    rightTitle = rightTitle,
+                    leftSubtitle = leftSubtitle,
+                    centerSubtitle = centerSubtitle,
+                    rightSubtitle = rightSubtitle,
+                    leftText = leftText,
+                    centerText = centerText,
+                    rightText = rightText,
+                    leftContent = leftContent,
+                    centerContent = centerContent,
+                    rightContent = rightContent,
+                    leftButton = leftButton,
+                    centerButton = centerButton,
+                    rightButton = rightButton,
+                )
+            }
+        } else {
             Box(
                 modifier = Modifier
-                    .align(Alignment.Center)
+                    .fillMaxSize()
                     .pointerInput(null) {
-                        detectTapGestures(onTap = {})
+                        detectTapGestures(onTap = {
+                            onDismissRequest()
+                        })
                     },
             ) {
-                Surface(
-                    modifier = modifier,
-                    shape = shape,
-                    color = containerColor,
-                    tonalElevation = tonalElevation,
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .pointerInput(null) {
+                            detectTapGestures(onTap = {})
+                        },
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .sizeIn(minWidth = MinWidth, maxHeight = MaxHeight)
-                            .padding(DialogPadding),
-                    ) {
-                        // set the button always in bottom
-                        var buttonHeightPx by remember {
-                            mutableIntStateOf(0)
-                        }
-                        val buttonHeight = (buttonHeightPx / LocalDensity.current.density).dp
-                        val animatedButtonHeight by animateDpAsState(
-                            targetValue = buttonHeight,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                            label = "button_height",
-                        )
+                    PositionDialogCard(
+                        modifier = modifier,
+                        shape = shape,
+                        containerColor = containerColor,
+                        iconContentColor = iconContentColor,
+                        titleContentColor = titleContentColor,
+                        textContentColor = textContentColor,
+                        tonalElevation = tonalElevation,
+                        leftIcon = leftIcon,
+                        centerIcon = centerIcon,
+                        rightIcon = rightIcon,
+                        leftTitle = leftTitle,
+                        centerTitle = centerTitle,
+                        rightTitle = rightTitle,
+                        leftSubtitle = leftSubtitle,
+                        centerSubtitle = centerSubtitle,
+                        rightSubtitle = rightSubtitle,
+                        leftText = leftText,
+                        centerText = centerText,
+                        rightText = rightText,
+                        leftContent = leftContent,
+                        centerContent = centerContent,
+                        rightContent = rightContent,
+                        leftButton = leftButton,
+                        centerButton = centerButton,
+                        rightButton = rightButton,
+                    )
+                }
+            }
+        }
+    }
+}
 
+@Composable
+private fun PositionDialogCard(
+    modifier: Modifier = Modifier,
+    shape: Shape,
+    containerColor: Color,
+    iconContentColor: Color,
+    titleContentColor: Color,
+    textContentColor: Color,
+    tonalElevation: Dp,
+    leftIcon: @Composable (() -> Unit)?,
+    centerIcon: @Composable (() -> Unit)?,
+    rightIcon: @Composable (() -> Unit)?,
+    leftTitle: @Composable (() -> Unit)?,
+    centerTitle: @Composable (() -> Unit)?,
+    rightTitle: @Composable (() -> Unit)?,
+    leftSubtitle: @Composable (() -> Unit)?,
+    centerSubtitle: @Composable (() -> Unit)?,
+    rightSubtitle: @Composable (() -> Unit)?,
+    leftText: @Composable (() -> Unit)?,
+    centerText: @Composable (() -> Unit)?,
+    rightText: @Composable (() -> Unit)?,
+    leftContent: @Composable (() -> Unit)?,
+    centerContent: @Composable (() -> Unit)?,
+    rightContent: @Composable (() -> Unit)?,
+    leftButton: @Composable (() -> Unit)?,
+    centerButton: @Composable (() -> Unit)?,
+    rightButton: @Composable (() -> Unit)?,
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = containerColor,
+        tonalElevation = tonalElevation,
+    ) {
+        Box(
+            modifier = Modifier
+                .sizeIn(minWidth = MinWidth, maxHeight = MaxHeight)
+                .padding(DialogPadding),
+        ) {
+            // set the button always in bottom
+            var buttonHeightPx by remember {
+                mutableIntStateOf(0)
+            }
+            val buttonHeight = (buttonHeightPx / LocalDensity.current.density).dp
+            val animatedButtonHeight by animateDpAsState(
+                targetValue = buttonHeight,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                label = "button_height",
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged {
+                        buttonHeightPx = it.height
+                    },
+            ) {
+                PositionChildWidget(
+                    leftButton,
+                    centerButton,
+                    rightButton,
+                ) { button ->
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                        val textStyle = MaterialTheme.typography.labelLarge
+                        ProvideTextStyle(value = textStyle) {
+                            Box(
+                                modifier = Modifier.padding(ButtonPadding),
+                            ) {
+                                button?.invoke()
+                            }
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = animatedButtonHeight.coerceAtLeast(0.dp))
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                    ),
+            ) {
+                PositionChildWidget(
+                    leftIcon,
+                    centerIcon,
+                    rightIcon,
+                ) { icon ->
+                    CompositionLocalProvider(LocalContentColor provides iconContentColor) {
                         Box(
                             modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .onSizeChanged {
-                                    buttonHeightPx = it.height
-                                },
+                                .padding(IconPadding)
+                                .align(Alignment.CenterHorizontally),
                         ) {
-                            PositionChildWidget(
-                                leftButton,
-                                centerButton,
-                                rightButton,
-                            ) { button ->
-                                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                                    val textStyle = MaterialTheme.typography.labelLarge
-                                    ProvideTextStyle(value = textStyle) {
-                                        Box(
-                                            modifier = Modifier.padding(ButtonPadding),
-                                        ) {
-                                            button?.invoke()
-                                        }
-                                    }
-                                }
+                            icon?.invoke()
+                        }
+                    }
+                }
+                PositionChildWidget(
+                    leftTitle,
+                    centerTitle,
+                    rightTitle,
+                ) { title ->
+                    CompositionLocalProvider(LocalContentColor provides titleContentColor) {
+                        ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(TitlePadding)
+                                    .align(Alignment.CenterHorizontally),
+                            ) {
+                                title?.invoke()
                             }
                         }
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = animatedButtonHeight.coerceAtLeast(0.dp))
-                                .animateContentSize(
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow,
-                                    ),
-                                ),
-                        ) {
-                            PositionChildWidget(
-                                leftIcon,
-                                centerIcon,
-                                rightIcon,
-                            ) { icon ->
-                                CompositionLocalProvider(LocalContentColor provides iconContentColor) {
-                                    Box(
-                                        modifier = Modifier
-                                            .padding(IconPadding)
-                                            .align(Alignment.CenterHorizontally),
-                                    ) {
-                                        icon?.invoke()
-                                    }
-                                }
+                    }
+                }
+                PositionChildWidget(
+                    leftSubtitle,
+                    centerSubtitle,
+                    rightSubtitle,
+                ) { subtitle ->
+                    CompositionLocalProvider(LocalContentColor provides titleContentColor) {
+                        val textStyle = MaterialTheme.typography.bodyMedium
+                        ProvideTextStyle(textStyle) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(SubtitlePadding)
+                                    .align(Alignment.CenterHorizontally),
+                            ) {
+                                subtitle?.invoke()
                             }
-                            PositionChildWidget(
-                                leftTitle,
-                                centerTitle,
-                                rightTitle,
-                            ) { title ->
-                                CompositionLocalProvider(LocalContentColor provides titleContentColor) {
-                                    ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
-                                        Box(
-                                            modifier = Modifier
-                                                .padding(TitlePadding)
-                                                .align(Alignment.CenterHorizontally),
-                                        ) {
-                                            title?.invoke()
-                                        }
-                                    }
-                                }
-                            }
-                            PositionChildWidget(
-                                leftSubtitle,
-                                centerSubtitle,
-                                rightSubtitle,
-                            ) { subtitle ->
-                                CompositionLocalProvider(LocalContentColor provides titleContentColor) {
-                                    val textStyle = MaterialTheme.typography.bodyMedium
-                                    ProvideTextStyle(textStyle) {
-                                        Box(
-                                            modifier = Modifier
-                                                .padding(SubtitlePadding)
-                                                .align(Alignment.CenterHorizontally),
-                                        ) {
-                                            subtitle?.invoke()
-                                        }
-                                    }
-                                }
-                            }
-                            val contentMode =
-                                leftContent != null || centerContent != null || rightContent != null
-                            PositionChildWidget(
-                                if (contentMode) leftContent else leftText,
-                                if (contentMode) centerContent else centerText,
-                                if (contentMode) rightContent else rightText,
-                            ) { text ->
-                                CompositionLocalProvider(LocalContentColor provides textContentColor) {
-                                    val textStyle = MaterialTheme.typography.bodyMedium
-                                    ProvideTextStyle(textStyle) {
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(weight = 1f, fill = false)
-                                                .padding(if (contentMode) ContentPadding else TextPadding),
-                                        ) {
-                                            text?.invoke()
-                                        }
-                                    }
-                                }
+                        }
+                    }
+                }
+                val contentMode =
+                    leftContent != null || centerContent != null || rightContent != null
+                PositionChildWidget(
+                    if (contentMode) leftContent else leftText,
+                    if (contentMode) centerContent else centerText,
+                    if (contentMode) rightContent else rightText,
+                ) { text ->
+                    CompositionLocalProvider(LocalContentColor provides textContentColor) {
+                        val textStyle = MaterialTheme.typography.bodyMedium
+                        ProvideTextStyle(textStyle) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(weight = 1f, fill = false)
+                                    .padding(if (contentMode) ContentPadding else TextPadding),
+                            ) {
+                                text?.invoke()
                             }
                         }
                     }
