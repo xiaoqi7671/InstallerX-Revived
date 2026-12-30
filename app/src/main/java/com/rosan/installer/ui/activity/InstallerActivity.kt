@@ -238,6 +238,20 @@ class InstallerActivity :
     }
 
     private fun startFreshForegroundRequest(sourceIntent: Intent) {
+        val resultBound = sourceIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)
+        val pending = sessionManager.foregroundRequests.value
+        if (resultBound && pending.isNotEmpty()) {
+            Timber.w("Rejecting result-bound foreground request while ${pending.size} request(s) are queued.")
+            toast(R.string.installer_result_pending)
+            finishWithInstallResultIfRequested()
+            return
+        }
+        if (!resultBound && pending.any { it.returnInstallResultRequested }) {
+            Timber.w("Rejecting foreground request while a result-bound request is queued.")
+            toast(R.string.installer_result_pending)
+            finishWithInstallResultIfRequested()
+            return
+        }
         val request = createForegroundRequest(sourceIntent)
         sessionManager.addForegroundRequest(request)
         sessionManager.setActiveForegroundRequest(request.id)
@@ -483,7 +497,7 @@ class InstallerActivity :
                         progress.isInstallTerminalResult()
                     ) {
                         Timber.d("[id=${targetSession.id}] Result-bound install terminal state detected. Returning result.")
-                        clearForegroundRequests()
+                        removeForegroundRequestOnly(requestId)
                         finishWithInstallResultIfRequested(closeSession = true)
                         return@collect
                     }
@@ -491,7 +505,7 @@ class InstallerActivity :
                     if (progress is ProgressEntity.Finish) {
                         Timber.d("[id=${targetSession.id}] Finish progress detected.")
                         if (shouldReturnInstallResult()) {
-                            clearForegroundRequests()
+                            removeForegroundRequestOnly(requestId)
                             finishWithInstallResultIfRequested()
                         } else {
                             handleActiveRequestFinished(requestId)
@@ -750,11 +764,13 @@ class InstallerActivity :
         }
     }
 
-    private fun clearForegroundRequests() {
-        sessionManager.foregroundRequests.value.forEach {
-            sessionManager.removeForegroundRequest(it.id)
+    private fun removeForegroundRequestOnly(requestId: String?) {
+        val id = requestId ?: activeRequestId ?: return
+        sessionManager.removeForegroundRequest(id)
+        if (activeRequestId == id) {
+            activeRequestId = null
+            sessionManager.setActiveForegroundRequest(null)
         }
-        sessionManager.setActiveForegroundRequest(null)
     }
 
     private suspend fun recoverFromAndroid17SelfUpdate(): Boolean {
@@ -899,14 +915,24 @@ class InstallerActivity :
     }
 
     private fun sessionFeedbackRejectsResultIntent(newIntent: Intent): Boolean {
-        if (session == null || !latestProgress.isActiveInstallProgress()) return false
         val activeRequest = activeRequestId?.let { sessionManager.getForegroundRequest(it) }
-        if (activeRequest != null && activeRequest.type != ForegroundRequestType.INSTALL) return false
-        val currentWantsResult = activeRequest?.returnInstallResultRequested
-            ?: shouldReturnInstallResult()
+        val currentWantsResult = activeRequest?.returnInstallResultRequested == true ||
+            returnInstallResultRequested ||
+            sessionManager.foregroundRequests.value.any { it.returnInstallResultRequested }
         val nextWantsResult = newIntent.getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)
-        if (currentWantsResult || nextWantsResult) {
-            Timber.w("onNewIntent: Ignoring foreground install intent while result-bound install is active.")
+        val hasForegroundWork = activeRequestId != null ||
+            session != null ||
+            batchRunning ||
+            systemConfirmActive ||
+            sessionManager.foregroundRequests.value.isNotEmpty()
+
+        if (nextWantsResult && hasForegroundWork) {
+            Timber.w("onNewIntent: Rejecting result-bound request while another foreground request is active.")
+            toast(R.string.installer_result_pending)
+            return true
+        }
+        if (currentWantsResult) {
+            Timber.w("onNewIntent: Rejecting request while a result-bound request is active.")
             toast(R.string.installer_result_pending)
             return true
         }
