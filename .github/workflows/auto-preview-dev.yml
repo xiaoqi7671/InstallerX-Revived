@@ -6,6 +6,7 @@ on:
       - 'main'
       - 'weblate-dev'
       - 'renovate/**'
+      - 'feat/inxlocker-embedded'
     paths:
       - 'app/**'
       - 'app-process/**'

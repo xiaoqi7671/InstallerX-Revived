@@ -78,6 +78,10 @@ android {
             }
             vcsInfo.include = false
             optimization.enable = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
         create("nonMinifiedRelease") {
             signingConfig = if (hasCustomSigning) {
@@ -258,6 +262,11 @@ dependencies {
     // aboutlibraries
     implementation(libs.aboutlibraries.core)
     implementation(libs.aboutlibraries.compose.m3)
+
+    // built-in Xposed module (libxposed API 102)
+    compileOnly(libs.libxposed.api)
+    implementation(libs.libxposed.service)
+    implementation(libs.compose.materialIcons)
 
     // log
     implementation(libs.timber)

@@ -14,6 +14,7 @@ import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.domain.settings.usecase.settings.UpdateSettingUseCase
+import com.rosan.installer.xposed.client.XposedClient
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -76,10 +77,13 @@ class HomePageViewModel(
         appSettingsRepo.preferencesFlow,
         capabilityStateFlow,
         refreshFlow,
-    ) { prefs, caps, _ ->
+        XposedClient.moduleActive,
+    ) { prefs, caps, _, xposedModuleActive ->
+
+        val effectiveLSPosedActive = prefs.userSetLSPosedActive || xposedModuleActive
 
         // Sync user preference with capability provider
-        capabilityProvider.isLSPosedActive = prefs.userSetLSPosedActive
+        capabilityProvider.isLSPosedActive = effectiveLSPosedActive
 
         val isDefault = capabilityProvider.isDefaultInstaller
         val shizukuAvailable = caps.shizukuMode != ShizukuMode.NONE
@@ -107,7 +111,7 @@ class HomePageViewModel(
             isSystemApp = capabilityProvider.isSystemApp,
             isSessionInstallSupported = capabilityProvider.isSessionInstallSupported,
             availableAuthorizerCount = availableCount,
-            userSetLSPosedActive = prefs.userSetLSPosedActive,
+            userSetLSPosedActive = effectiveLSPosedActive,
             defaultInstaller = caps.defaultInstaller,
             deviceName = caps.deviceName,
         )
@@ -154,6 +158,9 @@ class HomePageViewModel(
             }
 
             is HomePageViewAction.ChangeUserSetLSPosedActive -> viewModelScope.launch {
+                // While the built-in Xposed module is active it manages the default installer
+                // path; a manual off toggle cannot take effect and would only confuse the state.
+                if (XposedClient.isModuleActiveNow()) return@launch
                 updateSetting(
                     BooleanSetting.UserSetLSPosedActive,
                     action.active,

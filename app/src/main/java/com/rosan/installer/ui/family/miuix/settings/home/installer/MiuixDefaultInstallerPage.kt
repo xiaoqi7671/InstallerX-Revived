@@ -3,6 +3,7 @@
 package com.rosan.installer.ui.family.miuix.settings.home.installer
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +48,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixBlockingLoadingDialog
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
+import com.rosan.installer.xposed.ui.XposedSettingsActivity
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentColors
@@ -62,7 +63,6 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 fun MiuixDefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = koinViewModel()) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val scrollBehavior = MiuixScrollBehavior()
 
@@ -197,12 +197,15 @@ fun MiuixDefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = k
                                 .padding(bottom = 12.dp),
                         ) {
                             BasicComponent(
-                                title = stringResource(R.string.home_lsp_inxlocker_title),
+                                title = stringResource(R.string.xposed_settings_entry_title),
+                                summary = stringResource(R.string.xposed_settings_entry_desc),
                                 titleColor = BasicComponentColors(
                                     color = MiuixTheme.colorScheme.primary,
                                     disabledColor = MiuixTheme.colorScheme.disabledOnSecondaryVariant,
                                 ),
-                                onClick = { uriHandler.openUri("https://github.com/Chimioo/InxLocker") },
+                                onClick = {
+                                    context.startActivity(Intent(context, XposedSettingsActivity::class.java))
+                                },
                             )
                         }
                     }

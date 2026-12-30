@@ -43,6 +43,7 @@ xz = "1.13"
 spotless = "8.12.0"
 ktlint = "2.0.0"
 composeKtlintRules = "0.7.0"
+libxposed = "102.0.0"
 
 [plugins]
 installerx-application = { id = "installerx.android.application" }
@@ -133,6 +134,10 @@ iamr0s-dhizuku-api = { group = "io.github.iamr0s", name = "Dhizuku-API", version
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutLibraries" }
 # Compose UI modules (choose one or both)
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutLibraries" } # Material 3 UI
+
+# LibXposed
+libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed" }
+libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposed" }
 
 # log
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }

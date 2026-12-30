@@ -26,6 +26,8 @@
     <string name="home_stat_profiles">Profiles</string>
     <string name="home_label_lsp_link">Looking for a module?</string>
     <string name="home_lsp_inxlocker_title" translatable="false">InxLocker</string>
+    <string name="xposed_settings_entry_title">Lock install &amp; uninstall (Xposed)</string>
+    <string name="xposed_settings_entry_desc">Built-in InxLocker module: install/uninstall redirection, session interception and more</string>
     <string name="shizuku_not_authorized">Please grant permission to access Sui or Shizuku</string>
     <string name="shizuku_not_available">Please activate Sui or Shizuku</string>
     <string name="dhizuku_not_authorized">Please grant permission to access Dhizuku</string>

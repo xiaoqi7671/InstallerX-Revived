@@ -23,6 +23,8 @@
     <string name="home_stat_authorizers">可用特权</string>
     <string name="home_stat_profiles">配置数量</string>
     <string name="home_label_lsp_link">在寻找模块吗？</string>
+    <string name="xposed_settings_entry_title">锁定安装与卸载（Xposed）</string>
+    <string name="xposed_settings_entry_desc">内置 InxLocker 模块：安装/卸载重定向、会话安装拦截等</string>
     <string name="shizuku_not_authorized">请授予本应用访问 Sui 或 Shizuku 的权限</string>
     <string name="shizuku_not_available">请激活 Sui 或 Shizuku</string>
     <string name="dhizuku_not_authorized">请授予本应用访问 Dhizuku 的权限</string>

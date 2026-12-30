@@ -18,6 +18,7 @@ import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireGrantedWithoutPrompt
 import com.rosan.installer.util.getErrorMessage
 import com.rosan.installer.util.toast
+import com.rosan.installer.xposed.client.XposedClient
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -98,7 +99,7 @@ class DefaultInstallerReceiver :
 
         // Mirrors the guard on the in-app buttons: once a third-party Xposed module is declared as
         // forcing the takeover, there is nothing left for the app to lock or unlock.
-        if (prefs.userSetLSPosedActive) {
+        if (prefs.userSetLSPosedActive || XposedClient.isModuleActiveNow()) {
             Timber.i("Xposed module manages the default installer; ignoring the request.")
             context.toastOnMain(context.getString(R.string.default_installer_lsposed_managed))
             return
@@ -108,7 +109,7 @@ class DefaultInstallerReceiver :
         // flag is a mirror the settings screen keeps in sync rather than a live reading. Aligning it
         // with the preference just read keeps the check further down a real readback: a mirror left
         // over from an earlier state would otherwise let the check pass without reading anything.
-        capabilityProvider.isLSPosedActive = prefs.userSetLSPosedActive
+        capabilityProvider.isLSPosedActive = false
 
         // Empty when smart authorization is off. The profile's own authorizer is then the only one, as
         // it is for the home page buttons.

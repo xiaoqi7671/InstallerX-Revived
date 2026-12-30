@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inxlocker_app_name">InxLocker</string>
+    <string name="inxlocker_xposed_settings_title">Xposed 模块</string>
+    <string name="inxlocker_xposed_hub_desc">InstallerX 内置的 Xposed 扩展功能</string>
+    <string name="inxlocker_module_status_active">模块已激活</string>
+    <string name="inxlocker_module_status_inactive">模块未激活</string>
+    <string name="inxlocker_module_status_active_desc">InstallerX 内置 Xposed 模块正常工作中</string>
+    <string name="inxlocker_module_status_inactive_desc">请在 LSPosed 中启用 InstallerX，并在作用域中勾选系统框架</string>
+    <string name="inxlocker_installer_settings_title">默认安装器设置</string>
+    <string name="inxlocker_installer_settings_desc">选择用于安装 APK 文件的默认应用程序</string>
+    <string name="inxlocker_installer_system_default">系统默认</string>
+    <string name="inxlocker_installer_system_default_desc">使用系统默认安装器</string>
+    <string name="inxlocker_installer_click_to_change">点击更改</string>
+    <string name="inxlocker_installer_selection_dialog_title">选择默认安装器</string>
+    <string name="inxlocker_installer_saved">已保存安装器设置</string>
+    <string name="inxlocker_installer_restored">已恢复默认设置</string>
+    <string name="inxlocker_debug_log_title">启用日志</string>
+    <string name="inxlocker_debug_log_desc">开启调试日志输出</string>
+    <string name="inxlocker_intercept_uninstall_title">拦截卸载</string>
+    <string name="inxlocker_intercept_uninstall_desc">仅拦截 Intent，需要安装器支持卸载</string>
+    <string name="inxlocker_uninstall_follow_installer_title">跟随安装器</string>
+    <string name="inxlocker_uninstall_follow_installer_desc">卸载重定向目标与默认安装器保持一致</string>
+    <string name="inxlocker_uninstall_default_uninstaller_title">选择默认卸载器</string>
+    <string name="inxlocker_uninstall_default_uninstaller_subtitle_default">系统默认</string>
+    <string name="inxlocker_uninstall_default_uninstaller_system_label">系统默认</string>
+    <string name="inxlocker_uninstall_default_uninstaller_system_desc">跟随系统卸载器</string>
+    <string name="inxlocker_intercept_session_install_title">拦截会话安装</string>
+    <string name="inxlocker_intercept_session_install_desc">拦截 CONFIRM_INSTALL 请求</string>
+    <string name="inxlocker_fix_permissions_title">修复权限</string>
+    <string name="inxlocker_fix_permissions_desc">在 Android 14+ 上强制通过会话路径权限检查</string>
+    <string name="inxlocker_instructions_title">使用说明</string>
+    <string name="inxlocker_instructions_content">在 LSPosed 中启用 InstallerX 模块，并在作用域中勾选系统框架\n选择默认安装器后，系统安装请求会优先转交给该应用\n开启拦截卸载后，卸载请求也会重定向到指定安装器\n若普通重定向失败，可在安装器列表中长按目标安装器以强制指定其 Activity 组件</string>
+    <string name="inxlocker_close">关闭</string>
+    <string name="inxlocker_selected">已选择</string>
+    <string name="inxlocker_settings">设置</string>
+    <string name="inxlocker_view_source_code">上游 InxLocker</string>
+    <string name="inxlocker_source_code_desc">锁定安装/卸载功能移植自 InxLocker（GPLv3）</string>
+    <string name="inxlocker_github_url">https://github.com/Chimioo/InxLocker</string>
+    <string name="inxlocker_module_description">拦截应用安装/卸载请求并交给 InstallerX 处理</string>
+    <string name="inxlocker_bypass_coloros_adb_intercept_title">绕过 ColorOS ADB 拦截</string>
+    <string name="inxlocker_bypass_coloros_adb_intercept_desc">绕过 Oplus/ColorOS 将 adb install 重定向到默认安装器</string>
+</resources>
