@@ -16,7 +16,6 @@ import com.rosan.installer.xposed.util.ComponentResolver
 import com.rosan.installer.xposed.util.IntentAnalyzer
 import com.rosan.installer.xposed.util.IntentRedirector
 import io.github.libxposed.api.XposedInterface
-import java.io.File
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 
@@ -28,7 +27,6 @@ import java.lang.reflect.Method
 class InxLockerFeature : XposedFeature {
     override val id: String = FEATURE_ID
 
-    private val isFixingPermissions = ThreadLocal<Boolean>()
 
     override fun onHotReloading(context: XposedFeatureContext) {
         ComponentResolver.invalidate()
@@ -40,9 +38,6 @@ class InxLockerFeature : XposedFeature {
     ): List<XposedHookSpec> {
         val hooks = mutableListOf<XposedHookSpec>()
         hooks += activityStarterHooks(classLoader)
-        if (Build.VERSION.SDK_INT >= 34) {
-            hooks += packageInstallerSessionHooks(classLoader)
-        }
         hooks += colorOsHooks(classLoader)
         return hooks
     }
@@ -164,87 +159,6 @@ class InxLockerFeature : XposedFeature {
                 )
             }.getOrDefault(emptyList())
         }
-    }
-
-    @SuppressLint("PrivateApi")
-    private fun packageInstallerSessionHooks(classLoader: ClassLoader): List<XposedHookSpec> {
-        val hooks = mutableListOf<XposedHookSpec>()
-
-        runCatching {
-            val sessionClass = classLoader.loadClass("com.android.server.pm.PackageInstallerSession")
-            val method = sessionClass.declaredMethods.firstOrNull {
-                it.name == "generateInfoInternal"
-            } ?: return@runCatching
-            hooks += hookSpec("pm_generate_info", method) { chain ->
-                if (PrefsProvider.getBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, false)) {
-                    isFixingPermissions.set(true)
-                }
-                val result = chain.proceed()
-                if (isFixingPermissions.get() == true) {
-                    isFixingPermissions.set(false)
-                    try {
-                        if (result != null) {
-                            val infoClass = result.javaClass
-                            val currentPath = runCatching {
-                                infoClass.getDeclaredField("resolvedBaseCodePath")
-                                    .apply { isAccessible = true }
-                                    .get(result) as? String
-                            }.getOrNull().orEmpty()
-
-                            if (currentPath.isEmpty()) {
-                                val thisObj = chain.thisObject
-                                val baseFile = thisObj?.let { obj ->
-                                    runCatching {
-                                        findField(obj.javaClass, "mResolvedBaseFile")?.let { field ->
-                                            field.isAccessible = true
-                                            field.get(obj) as? File
-                                        }
-                                    }.getOrNull()
-                                }
-                                if (baseFile != null) {
-                                    runCatching {
-                                        infoClass.getDeclaredField("resolvedBaseCodePath")
-                                            .apply { isAccessible = true }
-                                            .set(result, baseFile.absolutePath)
-                                    }
-                                    XposedLog.i(
-                                        TAG,
-                                        "Permission bypass fallback patched path: ${baseFile.absolutePath}",
-                                    )
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        XposedLog.e(TAG, "generateInfoInternal post-fix error: ${e.message}", e)
-                    }
-                }
-                result
-            }
-        }.onFailure { XposedLog.w(TAG, "Hook PackageInstallerSession failed", it) }
-
-        runCatching {
-            val ctxImplClass = classLoader.loadClass("android.app.ContextImpl")
-            val method = ctxImplClass.getDeclaredMethod(
-                "checkCallingOrSelfPermission",
-                String::class.java,
-            )
-            hooks += hookSpec("pm_check_permission", method) { chain ->
-                val result = chain.proceed()
-                try {
-                    if (isFixingPermissions.get() == true &&
-                        chain.getArg(0) as? String == "android.permission.READ_INSTALLED_SESSION_PATHS"
-                    ) {
-                        0
-                    } else {
-                        result
-                    }
-                } catch (_: Exception) {
-                    result
-                }
-            }
-        }.onFailure { XposedLog.w(TAG, "Hook ContextImpl.checkCallingOrSelfPermission failed", it) }
-
-        return hooks
     }
 
     @SuppressLint("PrivateApi")

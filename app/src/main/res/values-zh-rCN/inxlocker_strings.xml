@@ -27,8 +27,6 @@
     <string name="inxlocker_uninstall_default_uninstaller_system_desc">跟随系统卸载器</string>
     <string name="inxlocker_intercept_session_install_title">拦截会话安装</string>
     <string name="inxlocker_intercept_session_install_desc">拦截 CONFIRM_INSTALL 请求</string>
-    <string name="inxlocker_fix_permissions_title">修复权限</string>
-    <string name="inxlocker_fix_permissions_desc">在 Android 14+ 上强制通过会话路径权限检查</string>
     <string name="inxlocker_instructions_title">使用说明</string>
     <string name="inxlocker_instructions_content">在 LSPosed 中启用 InstallerX 模块，并在作用域中勾选系统框架\n选择默认安装器后，系统安装请求会优先转交给该应用\n开启拦截卸载后，卸载请求也会重定向到指定安装器\n若普通重定向失败，可在安装器列表中长按目标安装器以强制指定其 Activity 组件</string>
     <string name="inxlocker_close">关闭</string>

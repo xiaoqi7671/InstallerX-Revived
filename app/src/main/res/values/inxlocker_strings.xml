@@ -27,8 +27,6 @@
     <string name="inxlocker_uninstall_default_uninstaller_system_desc">Follow system uninstaller</string>
     <string name="inxlocker_intercept_session_install_title">Intercept Session Install</string>
     <string name="inxlocker_intercept_session_install_desc">Intercept CONFIRM_INSTALL requests</string>
-    <string name="inxlocker_fix_permissions_title">Fix Permissions</string>
-    <string name="inxlocker_fix_permissions_desc">Force permission check to pass on Android 14+ for session paths</string>
     <string name="inxlocker_instructions_title">Instructions</string>
     <string name="inxlocker_instructions_content">Enable the InstallerX module in LSPosed and add System Framework to its scope\nAfter selecting a default installer, system install intents are redirected to that app\nWhen uninstall interception is enabled, uninstall requests are redirected as well\nLong-press an installer to force its explicit Activity component if normal redirection fails</string>
     <string name="inxlocker_close">Close</string>

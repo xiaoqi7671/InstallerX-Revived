@@ -23,7 +23,6 @@ object PrefsProvider {
     const val KEY_ENABLE_DEBUG_LOG = "enable_debug_log"
     const val KEY_INTERCEPT_UNINSTALL = "intercept_uninstall"
     const val KEY_INTERCEPT_SESSION_INSTALL = "intercept_session_install"
-    const val KEY_FIX_PERMISSIONS = "fix_permissions"
     const val KEY_BYPASS_COLOROS_ADB_INTERCEPT = "bypass_coloros_adb_intercept"
     const val KEY_SYSTEM_SERVER_BOOT_COUNT = "system_server_boot_count"
 

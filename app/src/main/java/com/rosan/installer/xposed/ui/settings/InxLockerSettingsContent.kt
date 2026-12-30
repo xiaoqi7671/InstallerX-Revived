@@ -115,9 +115,6 @@ fun InxLockerSettingsContent() {
     val interceptSessionInstallEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_INTERCEPT_SESSION_INSTALL, false)
     }
-    val fixPermissionsEnabled = remember(revision) {
-        PrefsProvider.getBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, false)
-    }
     val bypassColorOsAdbInterceptEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_COLOROS_ADB_INTERCEPT, false)
     }
@@ -260,32 +257,10 @@ fun InxLockerSettingsContent() {
                                 PrefsProvider.KEY_INTERCEPT_SESSION_INSTALL,
                                 newState,
                             )
-                            if (!newState) {
-                                PrefsProvider.putBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, false)
-                            }
                         },
                     ),
-                    showDivider = Build.VERSION.SDK_INT >= 34 && interceptSessionInstallEnabled,
+                    showDivider = false,
                 )
-
-                AnimatedVisibility(
-                    visible = Build.VERSION.SDK_INT >= 34 && interceptSessionInstallEnabled,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    SettingsSwitchRow(
-                        item = SwitchItem(
-                            icon = Icons.Default.Lock,
-                            title = stringResource(R.string.inxlocker_fix_permissions_title),
-                            subtitle = stringResource(R.string.inxlocker_fix_permissions_desc),
-                            isChecked = fixPermissionsEnabled,
-                            onCheckedChange = { newState ->
-                                PrefsProvider.putBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, newState)
-                            },
-                        ),
-                        showDivider = false,
-                    )
-                }
             }
         }
 

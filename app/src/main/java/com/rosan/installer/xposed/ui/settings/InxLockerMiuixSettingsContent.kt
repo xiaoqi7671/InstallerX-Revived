@@ -94,9 +94,6 @@ fun InxLockerMiuixSettingsContent() {
     val interceptSessionInstallEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_INTERCEPT_SESSION_INSTALL, false)
     }
-    val fixPermissionsEnabled = remember(revision) {
-        PrefsProvider.getBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, false)
-    }
     val bypassColorOsAdbInterceptEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_COLOROS_ADB_INTERCEPT, false)
     }
@@ -204,26 +201,8 @@ fun InxLockerMiuixSettingsContent() {
                             PrefsProvider.KEY_INTERCEPT_SESSION_INSTALL,
                             newState,
                         )
-                        if (!newState) {
-                            PrefsProvider.putBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, false)
-                        }
                     },
                 )
-
-                AnimatedVisibility(
-                    visible = Build.VERSION.SDK_INT >= 34 && interceptSessionInstallEnabled,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    MiuixSwitchWidget(
-                        title = stringResource(R.string.inxlocker_fix_permissions_title),
-                        description = stringResource(R.string.inxlocker_fix_permissions_desc),
-                        checked = fixPermissionsEnabled,
-                        onCheckedChange = { newState ->
-                            PrefsProvider.putBoolean(PrefsProvider.KEY_FIX_PERMISSIONS, newState)
-                        },
-                    )
-                }
             }
         }
 
