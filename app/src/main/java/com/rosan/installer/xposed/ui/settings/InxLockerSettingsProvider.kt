@@ -20,4 +20,9 @@ object InxLockerSettingsProvider : XposedSettingsProvider {
     override fun Content() {
         InxLockerSettingsContent()
     }
+
+    @Composable
+    override fun MiuixContent() {
+        InxLockerMiuixSettingsContent()
+    }
 }

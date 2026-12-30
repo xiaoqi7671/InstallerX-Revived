@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.ui.md3.theme.Material3InstallerTheme
 import com.rosan.installer.ui.theme.InstallerSettingsTheme
@@ -71,8 +72,15 @@ class XposedSettingsActivity : ComponentActivity(), KoinComponent {
             if (!uiState.isLoaded) return@setContent
             InstallerSettingsTheme(uiState) { _, pageTheme ->
                 pageTheme {
-                    Material3InstallerTheme(colorScheme = InstallerTheme.colorScheme) {
-                        XposedSettingsHost()
+                    if (uiState.uiFamily == UiFamily.MIUIX) {
+                        XposedMiuixSettingsHost(
+                            enableBlur = uiState.useBlur,
+                            onBack = { finish() },
+                        )
+                    } else {
+                        Material3InstallerTheme(colorScheme = InstallerTheme.colorScheme) {
+                            XposedSettingsHost()
+                        }
                     }
                 }
             }

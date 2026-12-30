@@ -16,8 +16,15 @@ interface XposedSettingsProvider {
     val titleRes: Int
     val descriptionRes: Int
 
+    /** Material3 presentation used by the default UI family. */
     @Composable
     fun Content()
+
+    /** Native Miuix presentation. Providers that do not override it fall back to [Content]. */
+    @Composable
+    fun MiuixContent() {
+        Content()
+    }
 }
 
 object XposedSettingsRegistry {

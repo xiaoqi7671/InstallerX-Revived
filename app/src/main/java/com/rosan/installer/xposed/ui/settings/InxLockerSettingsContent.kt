@@ -362,7 +362,7 @@ fun InxLockerSettingsContent() {
     }
 }
 
-private fun getApkInstallerApps(context: Context): List<InstallerApp> {
+internal fun getApkInstallerApps(context: Context): List<InstallerApp> {
     return try {
         val dummyApkUri = "content://nya.apk".toUri()
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -388,7 +388,7 @@ private fun getApkInstallerApps(context: Context): List<InstallerApp> {
     }
 }
 
-private fun getUninstallerApps(context: Context): List<InstallerApp> {
+internal fun getUninstallerApps(context: Context): List<InstallerApp> {
     return try {
         val dummyPackageUri = "package:meow".toUri()
         val intent = Intent(Intent.ACTION_DELETE).apply {
