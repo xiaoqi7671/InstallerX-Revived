@@ -37,6 +37,7 @@ import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.device.provider.PermissionChecker
 import com.rosan.installer.domain.engine.exception.InstallException
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
+import com.rosan.installer.domain.engine.model.state.requiresManualInstallConfirmation
 import com.rosan.installer.domain.session.model.ConfirmationRequestType
 import com.rosan.installer.domain.session.model.ForegroundRequest
 import com.rosan.installer.domain.session.model.ForegroundRequestType
@@ -588,6 +589,10 @@ class InstallerActivity :
             }
 
             is ProgressEntity.InstallAnalysedSuccess -> {
+                if (targetSession.analysisResults.requiresManualInstallConfirmation(Build.VERSION.SDK_INT)) {
+                    pauseBatchForManualConfirmation(targetSession)
+                    return true
+                }
                 val mode = targetSession.config.installMode
                 val handledAutomatically = (mode == InstallMode.AutoDialog ||
                     mode == InstallMode.AutoNotification) && targetSession.analysisResults.size == 1
@@ -611,6 +616,17 @@ class InstallerActivity :
         }
         scheduleBatchCompletion(success)
         return true
+    }
+
+    private fun pauseBatchForManualConfirmation(targetSession: InstallerSessionRepository) {
+        Timber.d("[id=${targetSession.id}] Batch paused because the package requires manual confirmation.")
+        batchRunning = false
+        batchTransitionPending = false
+        batchCurrentId = null
+        batchTerminalHandled = false
+        batchAutoTriggered.clear()
+        targetSession.background(false)
+        toast(R.string.queue_batch_paused_for_confirmation)
     }
 
     private fun ProgressEntity.isBatchTerminalProgress(): Boolean = this is ProgressEntity.InstallSuccess ||

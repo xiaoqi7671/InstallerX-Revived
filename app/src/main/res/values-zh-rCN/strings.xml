@@ -1060,4 +1060,5 @@
     <string name="queue_invert_selection">反选</string>
     <string name="queue_single_mode">单选</string>
     <string name="queue_batch_result">批量处理完成：成功 %1$d 项，失败 %2$d 项</string>
+    <string name="queue_batch_paused_for_confirmation">批量已暂停：当前安装包需要你确认后再安装。</string>
 </resources>

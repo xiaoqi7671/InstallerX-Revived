@@ -1080,4 +1080,5 @@
     <string name="queue_invert_selection">Invert</string>
     <string name="queue_single_mode">Single select</string>
     <string name="queue_batch_result">Batch complete: %1$d succeeded, %2$d failed</string>
+    <string name="queue_batch_paused_for_confirmation">Batch paused: this package needs your confirmation before installing.</string>
 </resources>

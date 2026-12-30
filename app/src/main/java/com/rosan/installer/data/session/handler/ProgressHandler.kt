@@ -2,6 +2,8 @@
 // Copyright (C) 2023-2026 iamr0s InstallerX Revived contributors
 package com.rosan.installer.data.session.handler
 
+import android.os.Build
+import com.rosan.installer.domain.engine.model.state.requiresManualInstallConfirmation
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.InstallMode
@@ -61,6 +63,11 @@ class ProgressHandler(override val scope: CoroutineScope, override val session: 
 
         if (!isSinglePackage) {
             Timber.d("[id=${session.id}] onAnalysedSuccess: Not a single package install. Doing nothing.")
+            return
+        }
+
+        if (session.analysisResults.requiresManualInstallConfirmation(Build.VERSION.SDK_INT)) {
+            Timber.d("[id=${session.id}] onAnalysedSuccess: Package requires manual confirmation. Skipping auto-install.")
             return
         }
 

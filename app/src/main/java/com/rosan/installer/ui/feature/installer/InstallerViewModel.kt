@@ -2,6 +2,7 @@
 // Copyright (C) 2023-2026 iamr0s, InstallerX Revived contributors
 package com.rosan.installer.ui.feature.installer
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -19,6 +20,7 @@ import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.packageinfo.analyzePackageSignatureMatch
 import com.rosan.installer.domain.engine.model.packageinfo.analyzePackageSignatureSelection
 import com.rosan.installer.domain.engine.model.source.DataType
+import com.rosan.installer.domain.engine.model.state.requiresManualInstallConfirmation
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppIconUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppLabelUseCase
@@ -591,9 +593,11 @@ class InstallerViewModel(
 
                 autoInstallJob?.cancel()
                 if (newStage is InstallerStage.InstallPrepare && session.config.installMode == InstallMode.AutoDialog) {
-                    autoInstallJob = viewModelScope.launch {
-                        delay(500.milliseconds)
-                        if (_localState.value.stage is InstallerStage.InstallPrepare) install()
+                    if (!session.analysisResults.requiresManualInstallConfirmation(Build.VERSION.SDK_INT)) {
+                        autoInstallJob = viewModelScope.launch {
+                            delay(500.milliseconds)
+                            if (_localState.value.stage is InstallerStage.InstallPrepare) install()
+                        }
                     }
                 }
             }
