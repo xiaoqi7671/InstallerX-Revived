@@ -434,9 +434,19 @@ class InstallerActivity :
                     }
                 }
                 closeCurrentRequest()
+                cancelRemainingRequestsAfterPermissionDenial()
                 finishWithInstallResultIfRequested()
             },
         )
+    }
+
+    private fun cancelRemainingRequestsAfterPermissionDenial() {
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isEmpty()) return
+        remaining.forEach { sessionManager.removeForegroundRequest(it.id) }
+        sessionManager.setActiveForegroundRequest(null)
+        Timber.w("Permission denied; explicitly cancelled ${remaining.size} remaining queued request(s).")
+        toast(getString(R.string.queue_requests_cancelled_permission_denied, remaining.size))
     }
 
     private fun closeCurrentRequest() {
@@ -535,10 +545,30 @@ class InstallerActivity :
                         Timber.d("[id=${targetSession.id}] Background mode released foreground slot for deferred confirmation.")
                         return@collect
                     }
-                    Timber.d("[id=${targetSession.id}] Background mode detected, finishing activity.")
-                    finishWithInstallResultIfRequested()
+                    Timber.d("[id=${targetSession.id}] Background mode detected, continuing with queue.")
+                    continueAfterBackgroundedSession(targetSession)
                 }
             }
+        }
+    }
+
+    private fun continueAfterBackgroundedSession(backgroundedSession: InstallerSessionRepository) {
+        val finishedId = activeRequestId
+        job?.cancel()
+        job = null
+        if (session === backgroundedSession) session = null
+        finishedId?.let { sessionManager.removeForegroundRequest(it) }
+        activeRequestId = null
+        sessionManager.setActiveForegroundRequest(null)
+        // The backgrounded session intentionally stays open; its notification/background work
+        // continues in the service after it leaves the foreground queue.
+        if (launchNextPendingConfirmation()) return
+        val remaining = sessionManager.foregroundRequests.value
+        if (remaining.isNotEmpty()) {
+            Timber.d("Backgrounded foreground request; activating next queued request ${remaining.first().id}.")
+            activateRequest(remaining.first(), requestPermissionsBeforeStart = true)
+        } else {
+            finishWithInstallResultIfRequested()
         }
     }
 
