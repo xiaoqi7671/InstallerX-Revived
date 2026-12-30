@@ -2,6 +2,7 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.miuix.settings.home
 
+import android.content.Intent
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,7 @@ import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.miuixHomeStatusCardColorActivated
 import com.rosan.installer.ui.theme.miuixHomeStatusCardColorDeactivated
 import com.rosan.installer.ui.util.OnLifecycleEvent
+import com.rosan.installer.xposed.ui.XposedSettingsActivity
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
@@ -212,6 +214,18 @@ fun MiuixHomePage(
                         BasicComponent(
                             title = stringResource(R.string.home_device_info_default_installer),
                             summary = uiState.defaultInstaller,
+                        )
+                    }
+                }
+
+                item {
+                    Card(modifier = Modifier.padding(bottom = 12.dp)) {
+                        BasicComponent(
+                            title = stringResource(R.string.xposed_settings_entry_title),
+                            summary = stringResource(R.string.xposed_settings_entry_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, XposedSettingsActivity::class.java))
+                            },
                         )
                     }
                 }

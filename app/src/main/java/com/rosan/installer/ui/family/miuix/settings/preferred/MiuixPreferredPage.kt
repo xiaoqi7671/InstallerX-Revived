@@ -4,6 +4,7 @@ package com.rosan.installer.ui.family.miuix.settings.preferred
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,7 @@ import com.rosan.installer.ui.navigation.Route
 import com.rosan.installer.ui.util.OnLifecycleEvent
 import com.rosan.installer.ui.util.readBackupText
 import com.rosan.installer.ui.util.writeBackupText
+import com.rosan.installer.xposed.ui.XposedSettingsActivity
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -330,6 +332,14 @@ fun MiuixPreferredPage(
                                 } else {
                                     viewModel.dispatch(PreferredViewAction.ChangeShowLauncherIcon(true))
                                 }
+                            },
+                        )
+                        MiuixNavigationItemWidget(
+                            icon = AppIcons.Xposed,
+                            title = stringResource(R.string.xposed_settings_entry_title),
+                            description = stringResource(R.string.xposed_settings_entry_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, XposedSettingsActivity::class.java))
                             },
                         )
                     }

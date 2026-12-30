@@ -41,26 +41,40 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.settings.provider.ThemeStateProvider
+import com.rosan.installer.ui.md3.theme.Material3InstallerTheme
+import com.rosan.installer.ui.theme.InstallerSettingsTheme
+import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.xposed.prefs.PrefsProvider
 import com.rosan.installer.xposed.ui.settings.XposedSettingsProvider
 import com.rosan.installer.xposed.ui.settings.XposedSettingsRegistry
-import com.rosan.installer.xposed.ui.theme.XposedTheme
 import com.rosan.installer.xposed.ui.widget.SettingsGroup
 import com.rosan.installer.xposed.ui.widget.SettingsItem
 import com.rosan.installer.xposed.ui.widget.StableSettingsList
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * Module settings entry for the bundled Xposed features.
  * Declared with the Xposed MODULE_SETTINGS category so LSPosed can open it from its module list.
  */
-class XposedSettingsActivity : ComponentActivity() {
+class XposedSettingsActivity : ComponentActivity(), KoinComponent {
+    private val themeStateProvider by inject<ThemeStateProvider>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            XposedTheme {
-                XposedSettingsHost()
+            val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle()
+            if (!uiState.isLoaded) return@setContent
+            InstallerSettingsTheme(uiState) { _, pageTheme ->
+                pageTheme {
+                    Material3InstallerTheme(colorScheme = InstallerTheme.colorScheme) {
+                        XposedSettingsHost()
+                    }
+                }
             }
         }
     }

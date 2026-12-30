@@ -4,6 +4,7 @@
 
 package com.rosan.installer.ui.family.md3.settings.home
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -50,6 +52,7 @@ import com.rosan.installer.R
 import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.preferences.RootMode
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.core.widgets.card.AnimatedFluidBackground
 import com.rosan.installer.ui.feature.settings.home.HomePageViewAction
 import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
@@ -61,6 +64,7 @@ import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
 import com.rosan.installer.ui.util.OnLifecycleEvent
+import com.rosan.installer.xposed.ui.XposedSettingsActivity
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -75,6 +79,7 @@ fun HomePage(
     onNavigateToProfiles: () -> Unit = {},
 ) {
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -222,6 +227,23 @@ fun HomePage(
                             title = stringResource(R.string.home_device_info_default_installer),
                             description = uiState.defaultInstaller,
                             iconPlaceholder = false,
+                        )
+                    }
+                }
+            }
+            item {
+                SegmentedColumn(
+                    title = stringResource(R.string.xposed_settings_section_title),
+                    contentPadding = PaddingValues(top = 16.dp),
+                ) {
+                    item {
+                        BaseWidget(
+                            icon = AppIcons.Xposed,
+                            title = stringResource(R.string.xposed_settings_entry_title),
+                            description = stringResource(R.string.xposed_settings_entry_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, XposedSettingsActivity::class.java))
+                            },
                         )
                     }
                 }
