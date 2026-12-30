@@ -64,6 +64,10 @@ object IntentRedirector {
     private fun applyRedirection(intent: Intent, forResult: Boolean) {
         val isUninstall = intent.action == ACTION_DELETE || intent.action == ACTION_UNINSTALL_PACKAGE
         val targetPackage = getTargetPackageForIntent(intent)
+        if (!targetPackage.isNullOrBlank() && !ComponentResolver.isPackageInstalled(targetPackage)) {
+            XposedLog.w(TAG, "Selected target package $targetPackage is not installed; skipping redirect.")
+            return
+        }
         // Normalize before resolving candidates: INSTALL_PACKAGE is converted to VIEW.
         normalizeAction(intent)
 

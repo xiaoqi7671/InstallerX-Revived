@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import com.rosan.installer.xposed.core.XposedLog
 import java.util.concurrent.ConcurrentHashMap
@@ -43,6 +44,19 @@ internal object ComponentResolver {
 
     @Volatile
     private var packageManagerLoaded = false
+
+    fun isPackageInstalled(packageName: String): Boolean {
+        val pm = obtainPackageManager() ?: return true
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(packageName, 0)
+            }
+            true
+        }.getOrDefault(false)
+    }
 
     fun resolveExplicitComponent(intent: Intent, targetPackage: String): ComponentName? {
         val pm = obtainPackageManager() ?: return null
