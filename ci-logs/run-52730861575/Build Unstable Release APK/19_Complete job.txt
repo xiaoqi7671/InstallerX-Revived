@@ -1,3 +1,0 @@
-﻿2026-12-30T10:30:20.0392901Z Cleaning up orphan processes
-2026-12-30T10:30:20.0657853Z Terminate orphan process: pid (2483) (java)
-2026-12-30T10:30:20.0687657Z Terminate orphan process: pid (2632) (java)
