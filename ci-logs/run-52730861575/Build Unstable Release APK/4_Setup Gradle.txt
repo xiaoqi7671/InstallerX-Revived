@@ -1,0 +1,38 @@
+﻿2026-12-30T10:28:10.6754900Z ##[group]Run gradle/actions/setup-gradle@v6.5.0
+2026-12-30T10:28:10.6755164Z with:
+2026-12-30T10:28:10.6755439Z   build-scan-terms-of-use-url: https://gradle.com/help/legal-terms-of-use
+2026-12-30T10:28:10.6755763Z   build-scan-terms-of-use-agree: yes
+2026-12-30T10:28:10.6755990Z   build-scan-publish: false
+2026-12-30T10:28:10.6756192Z   cache-read-only: true
+2026-12-30T10:28:10.6756391Z   cache-provider: enhanced
+2026-12-30T10:28:10.6756578Z   cache-disabled: false
+2026-12-30T10:28:10.6756756Z   cache-write-only: false
+2026-12-30T10:28:10.6756950Z   cache-overwrite-existing: false
+2026-12-30T10:28:10.6757167Z   cache-cleanup: on-success
+2026-12-30T10:28:10.6757391Z   gradle-home-cache-includes: caches
+notifications
+
+2026-12-30T10:28:10.6757667Z   add-job-summary: always
+2026-12-30T10:28:10.6757870Z   add-job-summary-as-pr-comment: never
+2026-12-30T10:28:10.6758095Z   dependency-graph: disabled
+2026-12-30T10:28:10.6758344Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-30T10:28:10.6758881Z   dependency-graph-continue-on-failure: true
+2026-12-30T10:28:10.6759166Z   validate-wrappers: true
+2026-12-30T10:28:10.6759364Z   allow-snapshot-wrappers: false
+2026-12-30T10:28:10.6759586Z   gradle-home-cache-strict-match: false
+2026-12-30T10:28:10.6759809Z   workflow-job-context: null
+2026-12-30T10:28:10.6761957Z   github-token: ***
+2026-12-30T10:28:10.6762137Z env:
+2026-12-30T10:28:10.6762354Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:28:10.6762684Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:28:10.6762955Z   MAVEN_ARGS: -ntp
+2026-12-30T10:28:10.6763128Z ##[endgroup]
+2026-12-30T10:28:10.9941987Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-30T10:28:10.9943874Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-30T10:28:11.0646241Z ##[group]Restore Gradle state from cache
+2026-12-30T10:28:11.1906753Z Gradle User Home cache not found. Will initialize empty.
+2026-12-30T10:28:11.1907423Z ##[endgroup]
+2026-12-30T10:28:11.2302920Z ##[group]All Gradle Wrapper jars are valid
+2026-12-30T10:28:11.2303874Z ✓ Found known Gradle Wrapper JAR files:
+2026-12-30T10:28:11.2304359Z   621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8 gradle/wrapper/gradle-wrapper.jar
+2026-12-30T10:28:11.2304887Z ##[endgroup]

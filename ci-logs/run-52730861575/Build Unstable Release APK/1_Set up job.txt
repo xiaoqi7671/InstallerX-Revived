@@ -1,0 +1,36 @@
+﻿2026-12-30T10:28:01.2034905Z Current runner version: '2.338.2'
+2026-12-30T10:28:01.2057608Z ##[group]Runner Image Provisioner
+2026-12-30T10:28:01.2058930Z Hosted Compute Agent
+2026-12-30T10:28:01.2059438Z Version: 20261207.648
+2026-12-30T10:28:01.2060060Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-30T10:28:01.2060671Z Build Date: 2026-12-07T12:11:09Z
+2026-12-30T10:28:01.2061245Z Worker ID: {db39099f-6722-476f-8b1a-6bb44990cee9}
+2026-12-30T10:28:01.2061862Z Region: centralus
+2026-12-30T10:28:01.2062331Z Cloud: Azure
+2026-12-30T10:28:01.2062804Z ##[endgroup]
+2026-12-30T10:28:01.2064027Z ##[group]Operating System
+2026-12-30T10:28:01.2064534Z Ubuntu
+2026-12-30T10:28:01.2065009Z 26.04.1
+2026-12-30T10:28:01.2065443Z LTS
+2026-12-30T10:28:01.2065918Z ##[endgroup]
+2026-12-30T10:28:01.2066456Z ##[group]Runner Image
+2026-12-30T10:28:01.2066958Z Image: ubuntu-26.04
+2026-12-30T10:28:01.2067452Z Version: 20261214.36.1
+2026-12-30T10:28:01.2068341Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-30T10:28:01.2069980Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-30T10:28:01.2070758Z ##[endgroup]
+2026-12-30T10:28:01.2071742Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T10:28:01.2073561Z Contents: read
+2026-12-30T10:28:01.2074117Z Metadata: read
+2026-12-30T10:28:01.2074588Z Packages: read
+2026-12-30T10:28:01.2075055Z ##[endgroup]
+2026-12-30T10:28:01.2076777Z Secret source: Actions
+2026-12-30T10:28:01.2077579Z Cache mode: write
+2026-12-30T10:28:01.2078472Z Prepare workflow directory
+2026-12-30T10:28:01.2341282Z Prepare all required actions
+2026-12-30T10:28:01.2398833Z Getting action download info
+2026-12-30T10:28:01.5810814Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-30T10:28:01.7217518Z Download action repository 'actions/setup-java@v6.3.0' (SHA:d1374f8ac74474200d16ef8ecee22c7ae7a51880)
+2026-12-30T10:28:02.3641053Z Download action repository 'gradle/actions@v6.5.0' (SHA:e8fca55a592a1b6a1217db26eec54c8faaf5aceb)
+2026-12-30T10:28:03.4574605Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-30T10:28:03.6427971Z Complete job name: Build Unstable Release APK

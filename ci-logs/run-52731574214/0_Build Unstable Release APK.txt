@@ -1,0 +1,872 @@
+﻿2026-12-30T10:32:27.1640214Z Current runner version: '2.338.2'
+2026-12-30T10:32:27.1677354Z ##[group]Runner Image Provisioner
+2026-12-30T10:32:27.1678878Z Hosted Compute Agent
+2026-12-30T10:32:27.1680004Z Version: 20261207.648
+2026-12-30T10:32:27.1681212Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-30T10:32:27.1682505Z Build Date: 2026-12-07T12:11:09Z
+2026-12-30T10:32:27.1683721Z Worker ID: {e9a66c9f-0ea1-4f50-a193-cd0b4550f165}
+2026-12-30T10:32:27.1685060Z Region: eastus
+2026-12-30T10:32:27.1686253Z Cloud: Azure
+2026-12-30T10:32:27.1687352Z ##[endgroup]
+2026-12-30T10:32:27.1689926Z ##[group]Operating System
+2026-12-30T10:32:27.1691194Z Ubuntu
+2026-12-30T10:32:27.1692148Z 26.04.1
+2026-12-30T10:32:27.1693086Z LTS
+2026-12-30T10:32:27.1694150Z ##[endgroup]
+2026-12-30T10:32:27.1695128Z ##[group]Runner Image
+2026-12-30T10:32:27.1696399Z Image: ubuntu-26.04
+2026-12-30T10:32:27.1697491Z Version: 20261214.36.1
+2026-12-30T10:32:27.1699870Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-30T10:32:27.1702680Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-30T10:32:27.1704555Z ##[endgroup]
+2026-12-30T10:32:27.1706783Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T10:32:27.1709781Z Contents: read
+2026-12-30T10:32:27.1710804Z Metadata: read
+2026-12-30T10:32:27.1711899Z Packages: read
+2026-12-30T10:32:27.1712894Z ##[endgroup]
+2026-12-30T10:32:27.1716477Z Secret source: Actions
+2026-12-30T10:32:27.1718093Z Cache mode: write
+2026-12-30T10:32:27.1719462Z Prepare workflow directory
+2026-12-30T10:32:27.2204962Z Prepare all required actions
+2026-12-30T10:32:27.2273909Z Getting action download info
+2026-12-30T10:32:27.5047603Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-30T10:32:27.6406838Z Download action repository 'actions/setup-java@v6.3.0' (SHA:d1374f8ac74474200d16ef8ecee22c7ae7a51880)
+2026-12-30T10:32:27.8915156Z Download action repository 'gradle/actions@v6.5.0' (SHA:e8fca55a592a1b6a1217db26eec54c8faaf5aceb)
+2026-12-30T10:32:28.3777199Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-30T10:32:28.6026374Z Complete job name: Build Unstable Release APK
+2026-12-30T10:32:28.7084843Z ##[group]Run actions/checkout@v7.0.1
+2026-12-30T10:32:28.7086467Z with:
+2026-12-30T10:32:28.7086964Z   fetch-depth: 0
+2026-12-30T10:32:28.7087523Z   persist-credentials: false
+2026-12-30T10:32:28.7088229Z   repository: xiaoqi7671/InstallerX-Revived
+2026-12-30T10:32:28.7097212Z   token: ***
+2026-12-30T10:32:28.7097710Z   ssh-strict: true
+2026-12-30T10:32:28.7098216Z   ssh-user: git
+2026-12-30T10:32:28.7098690Z   clean: true
+2026-12-30T10:32:28.7099211Z   sparse-checkout-cone-mode: true
+2026-12-30T10:32:28.7099897Z   fetch-tags: false
+2026-12-30T10:32:28.7100419Z   show-progress: true
+2026-12-30T10:32:28.7100948Z   lfs: false
+2026-12-30T10:32:28.7101427Z   submodules: false
+2026-12-30T10:32:28.7101967Z   set-safe-directory: true
+2026-12-30T10:32:28.7102632Z   allow-unsafe-pr-checkout: false
+2026-12-30T10:32:28.7103618Z ##[endgroup]
+2026-12-30T10:32:28.8148399Z Syncing repository: xiaoqi7671/InstallerX-Revived
+2026-12-30T10:32:28.8151597Z ##[group]Getting Git version info
+2026-12-30T10:32:28.8153656Z Working directory is '/home/runner/work/InstallerX-Revived/InstallerX-Revived'
+2026-12-30T10:32:28.8156672Z [command]/usr/bin/git version
+2026-12-30T10:32:28.8167583Z git version 2.56.1
+2026-12-30T10:32:28.8191565Z ##[endgroup]
+2026-12-30T10:32:28.8202952Z Temporarily overriding HOME='/home/runner/work/_temp/0380d63e-a9a8-400a-8f38-4aa08de439c3' before making global git config changes
+2026-12-30T10:32:28.8207224Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T10:32:28.8211002Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/InstallerX-Revived/InstallerX-Revived
+2026-12-30T10:32:28.8282530Z Deleting the contents of '/home/runner/work/InstallerX-Revived/InstallerX-Revived'
+2026-12-30T10:32:28.8286360Z ##[group]Determining repository object format
+2026-12-30T10:32:28.8291167Z ##[endgroup]
+2026-12-30T10:32:28.8292738Z ##[group]Initializing the repository
+2026-12-30T10:32:28.8297768Z [command]/usr/bin/git init /home/runner/work/InstallerX-Revived/InstallerX-Revived
+2026-12-30T10:32:28.8431106Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-30T10:32:28.8432742Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-30T10:32:28.8435017Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-30T10:32:28.8436800Z hint: call:
+2026-12-30T10:32:28.8437798Z hint:
+2026-12-30T10:32:28.8439158Z hint: 	git config --global init.defaultBranch <name>
+2026-12-30T10:32:28.8441036Z hint:
+2026-12-30T10:32:28.8442597Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-30T10:32:28.8445448Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-30T10:32:28.8447658Z hint:
+2026-12-30T10:32:28.8448527Z hint: 	git branch -m <name>
+2026-12-30T10:32:28.8465971Z hint:
+2026-12-30T10:32:28.8467654Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-30T10:32:28.8470851Z Initialized empty Git repository in /home/runner/work/InstallerX-Revived/InstallerX-Revived/.git/
+2026-12-30T10:32:28.8475683Z [command]/usr/bin/git remote add origin https://github.com/xiaoqi7671/InstallerX-Revived
+2026-12-30T10:32:28.8540005Z ##[endgroup]
+2026-12-30T10:32:28.8543489Z ##[group]Disabling automatic garbage collection
+2026-12-30T10:32:28.8554571Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-30T10:32:28.8592575Z ##[endgroup]
+2026-12-30T10:32:28.8594401Z ##[group]Setting up auth
+2026-12-30T10:32:28.8596342Z Removing SSH command configuration
+2026-12-30T10:32:28.8598570Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T10:32:28.8640017Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T10:32:28.9128725Z Removing HTTP extra header
+2026-12-30T10:32:28.9134695Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T10:32:28.9171158Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T10:32:28.9438302Z Removing includeIf entries pointing to credentials config files
+2026-12-30T10:32:28.9443753Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T10:32:28.9477795Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T10:32:28.9759490Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-30T10:32:28.9799274Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git.path /home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:28.9831381Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:28.9867296Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:28.9901082Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:28.9930277Z ##[endgroup]
+2026-12-30T10:32:28.9931194Z ##[group]Fetching the repository
+2026-12-30T10:32:28.9937313Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-30T10:32:30.8016506Z From https://github.com/xiaoqi7671/InstallerX-Revived
+2026-12-30T10:32:30.8017864Z  * [new branch]        dev                     -> origin/dev
+2026-12-30T10:32:30.8018369Z  * [new branch]        feat/glass              -> origin/feat/glass
+2026-12-30T10:32:30.8018885Z  * [new branch]        feat/installer-os4      -> origin/feat/installer-os4
+2026-12-30T10:32:30.8019458Z  * [new branch]        feat/inxlocker-embedded -> origin/feat/inxlocker-embedded
+2026-12-30T10:32:30.8019994Z  * [new branch]        feat/signing            -> origin/feat/signing
+2026-12-30T10:32:30.8020472Z  * [new branch]        fix/#900                -> origin/fix/#900
+2026-12-30T10:32:30.8020947Z  * [new branch]        main                    -> origin/main
+2026-12-30T10:32:30.8021544Z  * [new branch]        renovate/all-minor-patch -> origin/renovate/all-minor-patch
+2026-12-30T10:32:30.8022095Z  * [new branch]        ui/coui                 -> origin/ui/coui
+2026-12-30T10:32:30.8022581Z  * [new branch]        weblate-dev             -> origin/weblate-dev
+2026-12-30T10:32:30.8023025Z  * [new tag]           26.05                   -> 26.05
+2026-12-30T10:32:30.8023416Z  * [new tag]           26.05.01                -> 26.05.01
+2026-12-30T10:32:30.8023800Z  * [new tag]           26.09                   -> 26.09
+2026-12-30T10:32:30.8024337Z  * [new tag]           26.12.02dca3c           -> 26.12.02dca3c
+2026-12-30T10:32:30.8025011Z  * [new tag]           v2.0                    -> v2.0
+2026-12-30T10:32:30.8025536Z  * [new tag]           v2.1                    -> v2.1
+2026-12-30T10:32:30.8026405Z  * [new tag]           v2.2                    -> v2.2
+2026-12-30T10:32:30.8027080Z  * [new tag]           v2.2.1                  -> v2.2.1
+2026-12-30T10:32:30.8027741Z  * [new tag]           v2.2.2                  -> v2.2.2
+2026-12-30T10:32:30.8028257Z  * [new tag]           v2.2.3                  -> v2.2.3
+2026-12-30T10:32:30.8028650Z  * [new tag]           v2.2.4                  -> v2.2.4
+2026-12-30T10:32:30.8029318Z  * [new tag]           v2.2.5                  -> v2.2.5
+2026-12-30T10:32:30.8029724Z  * [new tag]           v2.2.6                  -> v2.2.6
+2026-12-30T10:32:30.8030108Z  * [new tag]           v2.2.7                  -> v2.2.7
+2026-12-30T10:32:30.8030486Z  * [new tag]           v2.3.0                  -> v2.3.0
+2026-12-30T10:32:30.8030979Z  * [new tag]           v2.3.1                  -> v2.3.1
+2026-12-30T10:32:30.8031349Z  * [new tag]           v2.3.2                  -> v2.3.2
+2026-12-30T10:32:30.8032728Z [command]/usr/bin/git branch --list --remote origin/feat/inxlocker-embedded
+2026-12-30T10:32:30.8057003Z   origin/feat/inxlocker-embedded
+2026-12-30T10:32:30.8066807Z [command]/usr/bin/git rev-parse refs/remotes/origin/feat/inxlocker-embedded
+2026-12-30T10:32:30.8091167Z 553bfbfad6c622de1912bf83212641a07db30aa8
+2026-12-30T10:32:30.8095413Z ##[endgroup]
+2026-12-30T10:32:30.8096247Z ##[group]Determining the checkout info
+2026-12-30T10:32:30.8096861Z ##[endgroup]
+2026-12-30T10:32:30.8101861Z [command]/usr/bin/git sparse-checkout disable
+2026-12-30T10:32:30.8217416Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-30T10:32:30.8252466Z ##[group]Checking out the ref
+2026-12-30T10:32:30.8258213Z [command]/usr/bin/git checkout --progress --force -B feat/inxlocker-embedded refs/remotes/origin/feat/inxlocker-embedded
+2026-12-30T10:32:31.1275107Z Switched to a new branch 'feat/inxlocker-embedded'
+2026-12-30T10:32:31.1281246Z branch 'feat/inxlocker-embedded' set up to track 'origin/feat/inxlocker-embedded'.
+2026-12-30T10:32:31.1297332Z ##[endgroup]
+2026-12-30T10:32:31.1352949Z [command]/usr/bin/git log -1 --format=%H
+2026-12-30T10:32:31.1379465Z 553bfbfad6c622de1912bf83212641a07db30aa8
+2026-12-30T10:32:31.1390448Z ##[group]Removing auth
+2026-12-30T10:32:31.1390935Z Removing SSH command configuration
+2026-12-30T10:32:31.1395287Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T10:32:31.1431345Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T10:32:31.1717368Z Removing HTTP extra header
+2026-12-30T10:32:31.1722315Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T10:32:31.1756599Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T10:32:31.2026222Z Removing includeIf entries pointing to credentials config files
+2026-12-30T10:32:31.2036929Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T10:32:31.2068872Z includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git.path
+2026-12-30T10:32:31.2070227Z includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git/worktrees/*.path
+2026-12-30T10:32:31.2070993Z includeif.gitdir:/github/workspace/.git.path
+2026-12-30T10:32:31.2071704Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-30T10:32:31.2081276Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git.path
+2026-12-30T10:32:31.2109896Z /home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:31.2123425Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5d4162d8\-8f67\-49b3\-a6d4\-c06f4c52c58a\.config
+2026-12-30T10:32:31.2167349Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git/worktrees/*.path
+2026-12-30T10:32:31.2200958Z /home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:31.2212935Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/InstallerX-Revived/InstallerX-Revived/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5d4162d8\-8f67\-49b3\-a6d4\-c06f4c52c58a\.config
+2026-12-30T10:32:31.2260006Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-30T10:32:31.2286261Z /github/runner_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:31.2298370Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5d4162d8\-8f67\-49b3\-a6d4\-c06f4c52c58a\.config
+2026-12-30T10:32:31.2333778Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-30T10:32:31.2360855Z /github/runner_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config
+2026-12-30T10:32:31.2371763Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5d4162d8\-8f67\-49b3\-a6d4\-c06f4c52c58a\.config
+2026-12-30T10:32:31.2412173Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T10:32:31.2689428Z Removing credentials config '/home/runner/work/_temp/git-credentials-5d4162d8-8f67-49b3-a6d4-c06f4c52c58a.config'
+2026-12-30T10:32:31.2700434Z ##[endgroup]
+2026-12-30T10:32:31.3026449Z ##[group]Run actions/setup-java@v6.3.0
+2026-12-30T10:32:31.3026756Z with:
+2026-12-30T10:32:31.3026954Z   distribution: zulu
+2026-12-30T10:32:31.3027172Z   java-version: 25
+2026-12-30T10:32:31.3027378Z   java-package: jdk
+2026-12-30T10:32:31.3027588Z   check-latest: false
+2026-12-30T10:32:31.3027997Z   force-download: false
+2026-12-30T10:32:31.3028215Z   set-default: true
+2026-12-30T10:32:31.3028412Z   server-id: github
+2026-12-30T10:32:31.3028641Z   mvn-repositories-include-central: true
+2026-12-30T10:32:31.3028966Z   mvn-repositories-prioritize-central: true
+2026-12-30T10:32:31.3029278Z   overwrite-settings: true
+2026-12-30T10:32:31.3029519Z   cache-read-only: false
+2026-12-30T10:32:31.3029745Z   job-status: success
+2026-12-30T10:32:31.3032416Z   token: ***
+2026-12-30T10:32:31.3032645Z   show-download-progress: false
+2026-12-30T10:32:31.3032909Z   problem-matcher: false
+2026-12-30T10:32:31.3033143Z ##[endgroup]
+2026-12-30T10:32:31.3748663Z ##[group]Installed distributions
+2026-12-30T10:32:31.3801419Z Trying to resolve the latest version from remote
+2026-12-30T10:32:31.6006932Z Resolved latest version as 25.0.5+1.2
+2026-12-30T10:32:31.6007493Z Trying to download...
+2026-12-30T10:32:31.6008476Z Downloading Java 25.0.5+1.2 (Zulu) from https://cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-linux_x64.tar.gz ...
+2026-12-30T10:32:34.4227950Z Extracting Java archive...
+2026-12-30T10:32:34.4383616Z [command]/usr/bin/tar --use-compress-program /usr/bin/pigz -d -x --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/80e0428c-f5a3-4f1f-9ca3-83b01a3e7a22 -f /home/runner/work/_temp/00c4cc5b-b344-433e-952a-62e5ad6b1c18
+2026-12-30T10:32:35.9141951Z Java 25.0.5+1.2 was downloaded
+2026-12-30T10:32:35.9142295Z Setting Java 25.0.5+1.2 as the default
+2026-12-30T10:32:35.9149974Z 
+2026-12-30T10:32:35.9150164Z Java configuration:
+2026-12-30T10:32:35.9150533Z   Distribution: zulu
+2026-12-30T10:32:35.9150885Z   Version: 25.0.5+1.2
+2026-12-30T10:32:35.9151371Z   Path: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:35.9151788Z 
+2026-12-30T10:32:35.9152848Z ##[endgroup]
+2026-12-30T10:32:35.9202226Z Creating settings.xml with server-id: github
+2026-12-30T10:32:35.9204446Z Creating toolchains.xml for JDK version 25 from zulu
+2026-12-30T10:32:35.9207863Z Writing to /home/runner/.m2/settings.xml
+2026-12-30T10:32:35.9210870Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-30T10:32:35.9219117Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-12-30T10:32:35.9577400Z ##[group]Run gradle/actions/setup-gradle@v6.5.0
+2026-12-30T10:32:35.9577713Z with:
+2026-12-30T10:32:35.9578047Z   build-scan-terms-of-use-url: https://gradle.com/help/legal-terms-of-use
+2026-12-30T10:32:35.9578468Z   build-scan-terms-of-use-agree: yes
+2026-12-30T10:32:35.9578744Z   build-scan-publish: false
+2026-12-30T10:32:35.9578989Z   cache-read-only: true
+2026-12-30T10:32:35.9579228Z   cache-provider: enhanced
+2026-12-30T10:32:35.9579457Z   cache-disabled: false
+2026-12-30T10:32:35.9579674Z   cache-write-only: false
+2026-12-30T10:32:35.9579912Z   cache-overwrite-existing: false
+2026-12-30T10:32:35.9580169Z   cache-cleanup: on-success
+2026-12-30T10:32:35.9580453Z   gradle-home-cache-includes: caches
+notifications
+
+2026-12-30T10:32:35.9580777Z   add-job-summary: always
+2026-12-30T10:32:35.9581026Z   add-job-summary-as-pr-comment: never
+2026-12-30T10:32:35.9581307Z   dependency-graph: disabled
+2026-12-30T10:32:35.9581609Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-30T10:32:35.9582001Z   dependency-graph-continue-on-failure: true
+2026-12-30T10:32:35.9582304Z   validate-wrappers: true
+2026-12-30T10:32:35.9582552Z   allow-snapshot-wrappers: false
+2026-12-30T10:32:35.9582823Z   gradle-home-cache-strict-match: false
+2026-12-30T10:32:35.9583107Z   workflow-job-context: null
+2026-12-30T10:32:35.9585950Z   github-token: ***
+2026-12-30T10:32:35.9586167Z env:
+2026-12-30T10:32:35.9586430Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:35.9586842Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:35.9587178Z   MAVEN_ARGS: -ntp
+2026-12-30T10:32:35.9587380Z ##[endgroup]
+2026-12-30T10:32:36.3779575Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-30T10:32:36.3784389Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-30T10:32:36.4755297Z ##[group]Restore Gradle state from cache
+2026-12-30T10:32:36.5444091Z Gradle User Home cache not found. Will initialize empty.
+2026-12-30T10:32:36.5444965Z ##[endgroup]
+2026-12-30T10:32:36.5860625Z ##[group]All Gradle Wrapper jars are valid
+2026-12-30T10:32:36.5861719Z ✓ Found known Gradle Wrapper JAR files:
+2026-12-30T10:32:36.5862587Z   621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8 gradle/wrapper/gradle-wrapper.jar
+2026-12-30T10:32:36.5863355Z ##[endgroup]
+2026-12-30T10:32:36.6027735Z ##[group]Run if [ -z "${SIGNING_STORE_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_STORE_BASE64:-}" ] || [ -z "${SIGNING_KEY_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_ALIAS:-}" ]; then
+2026-12-30T10:32:36.6028802Z [36;1mif [ -z "${SIGNING_STORE_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_STORE_BASE64:-}" ] || [ -z "${SIGNING_KEY_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_ALIAS:-}" ]; then[0m
+2026-12-30T10:32:36.6029593Z [36;1m  echo "No signing secrets configured; Gradle will fall back to the debug keystore."[0m
+2026-12-30T10:32:36.6030012Z [36;1m  exit 0[0m
+2026-12-30T10:32:36.6030206Z [36;1mfi[0m
+2026-12-30T10:32:36.6030411Z [36;1mmkdir -p keystore[0m
+2026-12-30T10:32:36.6030790Z [36;1mecho "${SIGNING_KEY_STORE_BASE64}" | base64 --decode > keystore/carlyu.jks[0m
+2026-12-30T10:32:36.6031284Z [36;1mecho "storeFile=keystore/carlyu.jks" > keystore.properties[0m
+2026-12-30T10:32:36.6031724Z [36;1mecho "keyAlias=${SIGNING_KEY_ALIAS}" >> keystore.properties[0m
+2026-12-30T10:32:36.6032229Z [36;1mecho "keyPassword=${SIGNING_KEY_PASSWORD}" >> keystore.properties[0m
+2026-12-30T10:32:36.6032725Z [36;1mecho "storePassword=${SIGNING_STORE_PASSWORD}" >> keystore.properties[0m
+2026-12-30T10:32:36.6074338Z shell: /usr/bin/bash -e {0}
+2026-12-30T10:32:36.6074605Z env:
+2026-12-30T10:32:36.6074879Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6075304Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6075650Z   MAVEN_ARGS: -ntp
+2026-12-30T10:32:36.6076219Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-30T10:32:36.6076532Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-30T10:32:36.6076814Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-30T10:32:36.6077246Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-30T10:32:36.6077711Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-30T10:32:36.6078022Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-30T10:32:36.6078294Z   SIGNING_KEY_STORE_BASE64: 
+2026-12-30T10:32:36.6078537Z   SIGNING_STORE_PASSWORD: 
+2026-12-30T10:32:36.6078761Z   SIGNING_KEY_ALIAS: 
+2026-12-30T10:32:36.6078978Z   SIGNING_KEY_PASSWORD: 
+2026-12-30T10:32:36.6079192Z ##[endgroup]
+2026-12-30T10:32:36.6156836Z No signing secrets configured; Gradle will fall back to the debug keystore.
+2026-12-30T10:32:36.6187397Z ##[group]Run ./gradlew assembleUnstableRelease --no-configuration-cache --stacktrace
+2026-12-30T10:32:36.6188032Z [36;1m./gradlew assembleUnstableRelease --no-configuration-cache --stacktrace[0m
+2026-12-30T10:32:36.6221528Z shell: /usr/bin/bash -e {0}
+2026-12-30T10:32:36.6221770Z env:
+2026-12-30T10:32:36.6222036Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6222465Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6222823Z   MAVEN_ARGS: -ntp
+2026-12-30T10:32:36.6223076Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-30T10:32:36.6223382Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-30T10:32:36.6223683Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-30T10:32:36.6224122Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-30T10:32:36.6224598Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-30T10:32:36.6225116Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-30T10:32:36.6225398Z   GITHUB_ACTOR: xiaoqi7671
+2026-12-30T10:32:36.6228256Z   GITHUB_TOKEN: ***
+2026-12-30T10:32:36.6228480Z ##[endgroup]
+2026-12-30T10:32:36.7305757Z Fetching distribution.
+2026-12-30T10:32:36.7311141Z Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+2026-12-30T10:32:38.0753365Z ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+2026-12-30T10:32:39.2572883Z 
+2026-12-30T10:32:39.2583463Z Welcome to Gradle 9.9.4!
+2026-12-30T10:32:39.2584385Z 
+2026-12-30T10:32:39.2584774Z Here are the highlights of this release:
+2026-12-30T10:32:39.2585639Z  - Performance improvements for Kotlin DSL compilation
+2026-12-30T10:32:39.2622981Z  - Test filtering for non-method JUnit Platform tests
+2026-12-30T10:32:39.2623685Z  - Wrapper settings preserved on upgrade
+2026-12-30T10:32:39.2656840Z  - Predefined groups in the Problems API
+2026-12-30T10:32:39.2675390Z 
+2026-12-30T10:32:39.2676249Z For more details see https://docs.gradle.org/9.9.4/release-notes.html
+2026-12-30T10:32:39.2676772Z 
+2026-12-30T10:32:39.3563416Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-12-30T10:33:28.4587018Z Type-safe project accessors is an incubating feature.
+2026-12-30T10:33:30.3585541Z > Task :build-plugins:checkKotlinCompilerVersion
+2026-12-30T10:33:30.3614652Z > Task :build-plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-30T10:33:32.3560570Z > Task :build-plugins:generateExternalPluginSpecBuilders
+2026-12-30T10:33:32.3561090Z > Task :build-plugins:extractPrecompiledScriptPluginPlugins
+2026-12-30T10:33:42.1557777Z > Task :build-plugins:generateScriptPluginAdapters
+2026-12-30T10:33:42.1558466Z > Task :build-plugins:pluginDescriptors
+2026-12-30T10:33:42.1561092Z > Task :build-plugins:processResources
+2026-12-30T10:33:49.2561072Z > Task :build-plugins:compilePluginsBlocks
+2026-12-30T10:34:09.3563096Z > Task :build-plugins:generatePrecompiledScriptPluginAccessors
+2026-12-30T10:34:23.6586880Z > Task :build-plugins:compileKotlin
+2026-12-30T10:34:23.6616408Z > Task :build-plugins:compileJava NO-SOURCE
+2026-12-30T10:34:23.6616974Z > Task :build-plugins:classes
+2026-12-30T10:34:23.8567104Z > Task :build-plugins:jar
+2026-12-30T10:34:34.2568259Z 
+2026-12-30T10:34:34.2573925Z > Configure project :app
+2026-12-30T10:34:34.2574947Z WARNING: The option setting 'android.r8.maxWorkers=4' is experimental.
+2026-12-30T10:34:34.2578551Z The current default is '1'.
+2026-12-30T10:34:34.2580051Z Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+2026-12-30T10:34:36.3558301Z No custom signing info. Debug build will use the default debug keystore.
+2026-12-30T10:34:36.3559593Z No custom signing info. Release build will use the default debug keystore.
+2026-12-30T10:34:57.4565237Z 
+2026-12-30T10:34:57.4593157Z > Task :ui-core:preBuild UP-TO-DATE
+2026-12-30T10:34:57.4598717Z > Task :ui-core:preReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.4599525Z > Task :app-process:preBuild UP-TO-DATE
+2026-12-30T10:34:57.4600208Z > Task :ui-md3:preBuild UP-TO-DATE
+2026-12-30T10:34:57.4600846Z > Task :app:preBuild UP-TO-DATE
+2026-12-30T10:34:57.4601513Z > Task :app:preUnstableReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.4619792Z > Task :app-process:preReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.4620579Z > Task :ui-md3:preReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.4656785Z > Task :app-process:mergeReleaseJniLibFolders
+2026-12-30T10:34:57.4657657Z > Task :ui-md3:mergeReleaseJniLibFolders
+2026-12-30T10:34:57.4658458Z > Task :ui-core:mergeReleaseJniLibFolders
+2026-12-30T10:34:57.4659205Z > Task :app:mergeUnstableReleaseJniLibFolders
+2026-12-30T10:34:57.4659981Z > Task :ui-miuix:preBuild UP-TO-DATE
+2026-12-30T10:34:57.4660719Z > Task :ui-miuix:preReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.4661509Z > Task :ui-md3:mergeReleaseNativeLibs NO-SOURCE
+2026-12-30T10:34:57.4662736Z > Task :app-process:mergeReleaseNativeLibs NO-SOURCE
+2026-12-30T10:34:57.4663608Z > Task :ui-core:mergeReleaseNativeLibs NO-SOURCE
+2026-12-30T10:34:57.5568503Z > Task :ui-miuix:mergeReleaseJniLibFolders
+2026-12-30T10:34:57.5574873Z > Task :ui-miuix:mergeReleaseNativeLibs NO-SOURCE
+2026-12-30T10:34:57.5575741Z > Task :ui-md3:copyReleaseJniLibsProjectOnly
+2026-12-30T10:34:57.5586708Z > Task :ui-miuix:copyReleaseJniLibsProjectOnly
+2026-12-30T10:34:57.5587461Z > Task :app-process:copyReleaseJniLibsProjectOnly
+2026-12-30T10:34:57.5616677Z > Task :ui-core:copyReleaseJniLibsProjectOnly
+2026-12-30T10:34:57.5642816Z > Task :hidden-api:preBuild UP-TO-DATE
+2026-12-30T10:34:57.5665357Z > Task :hidden-api:preReleaseBuild UP-TO-DATE
+2026-12-30T10:34:57.5697772Z > Task :ui-core:generateReleaseResources
+2026-12-30T10:34:57.5720921Z > Task :ui-md3:generateReleaseResources FROM-CACHE
+2026-12-30T10:34:57.5746415Z > Task :hidden-api:generateReleaseResources
+2026-12-30T10:34:57.5747934Z > Task :hidden-api:packageReleaseResources
+2026-12-30T10:34:57.5748776Z > Task :hidden-api:processReleaseNavigationResources
+2026-12-30T10:34:57.6567225Z > Task :ui-core:packageReleaseResources
+2026-12-30T10:34:57.6576991Z > Task :ui-core:processReleaseNavigationResources FROM-CACHE
+2026-12-30T10:34:59.0560483Z > Task :ui-core:parseReleaseLocalResources
+2026-12-30T10:34:59.0575083Z > Task :app-process:generateReleaseBuildConfig
+2026-12-30T10:34:59.0577368Z > Task :app-process:generateReleaseResources FROM-CACHE
+2026-12-30T10:34:59.0578404Z > Task :app-process:packageReleaseResources
+2026-12-30T10:34:59.0579424Z > Task :app-process:processReleaseNavigationResources FROM-CACHE
+2026-12-30T10:34:59.0580436Z > Task :app-process:parseReleaseLocalResources FROM-CACHE
+2026-12-30T10:34:59.7578027Z > Task :app-process:generateReleaseRFile
+2026-12-30T10:34:59.7629403Z > Task :hidden-api:javaPreCompileRelease
+2026-12-30T10:34:59.7657879Z > Task :app-process:javaPreCompileRelease FROM-CACHE
+2026-12-30T10:34:59.7658750Z > Task :hidden-api:parseReleaseLocalResources
+2026-12-30T10:34:59.7680542Z > Task :ui-core:generateReleaseRFile
+2026-12-30T10:34:59.8616956Z > Task :hidden-api:generateReleaseRFile
+2026-12-30T10:34:59.8646673Z > Task :hidden-api:compileReleaseKotlin NO-SOURCE
+2026-12-30T10:35:00.6571477Z > Task :app-process:compileReleaseAidl
+2026-12-30T10:35:00.6606511Z > Task :ui-md3:packageReleaseResources
+2026-12-30T10:35:00.6637079Z > Task :ui-md3:processReleaseNavigationResources FROM-CACHE
+2026-12-30T10:35:00.6666478Z > Task :ui-md3:parseReleaseLocalResources FROM-CACHE
+2026-12-30T10:35:02.7576858Z > Task :ui-md3:generateReleaseRFile
+2026-12-30T10:35:02.7606591Z > Task :ui-md3:javaPreCompileRelease FROM-CACHE
+2026-12-30T10:35:02.7636374Z > Task :ui-miuix:generateReleaseResources
+2026-12-30T10:35:02.9570609Z > Task :ui-miuix:packageReleaseResources
+2026-12-30T10:35:02.9571727Z > Task :ui-miuix:processReleaseNavigationResources
+2026-12-30T10:35:03.0566945Z > Task :ui-miuix:parseReleaseLocalResources
+2026-12-30T10:35:03.0596449Z > Task :ui-miuix:generateReleaseRFile
+2026-12-30T10:35:03.0597371Z > Task :ui-miuix:javaPreCompileRelease FROM-CACHE
+2026-12-30T10:35:03.0598016Z > Task :app-process:extractReleaseSupportedLocales
+2026-12-30T10:35:03.2577149Z > Task :ui-md3:extractReleaseSupportedLocales FROM-CACHE
+2026-12-30T10:35:03.2606666Z > Task :ui-miuix:extractReleaseSupportedLocales
+2026-12-30T10:35:03.2666508Z > Task :app-process:prepareReleaseArtProfile
+2026-12-30T10:35:03.3578466Z > Task :ui-md3:prepareReleaseArtProfile
+2026-12-30T10:35:03.3606768Z > Task :ui-miuix:prepareReleaseArtProfile
+2026-12-30T10:35:03.3607813Z > Task :app-process:writeReleaseAarMetadata
+2026-12-30T10:35:03.3636643Z > Task :ui-md3:writeReleaseAarMetadata
+2026-12-30T10:35:03.3666459Z > Task :ui-miuix:writeReleaseAarMetadata
+2026-12-30T10:35:03.3696546Z > Task :app-process:extractDeepLinksRelease
+2026-12-30T10:35:03.5567110Z > Task :app-process:processReleaseManifest
+2026-12-30T10:35:03.5567932Z > Task :ui-md3:extractDeepLinksRelease FROM-CACHE
+2026-12-30T10:35:03.8607497Z > Task :ui-md3:processReleaseManifest
+2026-12-30T10:35:03.8687517Z > Task :ui-miuix:extractDeepLinksRelease FROM-CACHE
+2026-12-30T10:35:03.8720322Z > Task :ui-miuix:processReleaseManifest
+2026-12-30T10:35:03.9587047Z > Task :app-process:mapReleaseSourceSetPaths
+2026-12-30T10:35:04.2642214Z > Task :app:mergeUnstableReleaseNativeLibs
+2026-12-30T10:35:04.2648683Z > Task :app:stripUnstableReleaseDebugSymbols NO-SOURCE
+2026-12-30T10:35:04.2649794Z > Task :app-process:compileReleaseLibraryResources
+2026-12-30T10:35:04.2706871Z > Task :app:extractUnstableReleaseNativeSymbolTables NO-SOURCE
+2026-12-30T10:35:04.2747628Z > Task :app:mergeUnstableReleaseNativeDebugMetadata NO-SOURCE
+2026-12-30T10:35:04.2807926Z > Task :ui-md3:mapReleaseSourceSetPaths
+2026-12-30T10:35:04.2839294Z > Task :ui-md3:compileReleaseLibraryResources FROM-CACHE
+2026-12-30T10:35:04.2850146Z > Task :ui-miuix:mapReleaseSourceSetPaths
+2026-12-30T10:35:09.9567352Z > Task :hidden-api:compileReleaseJavaWithJavac
+2026-12-30T10:35:10.2558700Z > Task :hidden-api:bundleLibCompileToJarRelease
+2026-12-30T10:35:10.2596860Z > Task :app-process:compileReleaseKotlin NO-SOURCE
+2026-12-30T10:35:10.2597916Z > Task :app:checkUnstableReleaseDuplicateClasses
+2026-12-30T10:35:10.4570253Z > Task :ui-miuix:compileReleaseLibraryResources
+2026-12-30T10:35:10.4620006Z > Task :ui-md3:generateReleaseAssets UP-TO-DATE
+2026-12-30T10:35:10.7589886Z > Task :ui-md3:mergeReleaseAssets
+2026-12-30T10:35:10.8557899Z > Task :app:generateUnstableReleaseBuildConfig
+2026-12-30T10:35:12.0597040Z > Task :app-process:compileReleaseJavaWithJavac
+2026-12-30T10:35:12.0676728Z > Task :app-process:mergeReleaseGeneratedProguardFiles
+2026-12-30T10:35:12.0677393Z > Task :app:compileUnstableReleaseAidl
+2026-12-30T10:35:12.0677940Z > Task :ui-miuix:generateReleaseAssets UP-TO-DATE
+2026-12-30T10:35:12.0678564Z > Task :app-process:exportReleaseConsumerProguardFiles
+2026-12-30T10:35:12.0679138Z > Task :ui-miuix:mergeReleaseAssets
+2026-12-30T10:35:12.1558314Z > Task :hidden-api:bundleLibRuntimeToJarRelease
+2026-12-30T10:35:12.1596728Z > Task :app-process:bundleLibCompileToJarRelease
+2026-12-30T10:35:12.1626621Z > Task :hidden-api:compressReleaseJavaRes NO-SOURCE
+2026-12-30T10:35:12.1627501Z > Task :app-process:bundleLibRuntimeToJarRelease
+2026-12-30T10:35:12.1656429Z > Task :hidden-api:createFullJarRelease
+2026-12-30T10:35:12.1690362Z > Task :app-process:compressReleaseJavaRes NO-SOURCE
+2026-12-30T10:35:12.1691119Z > Task :app-process:generateReleaseAssets UP-TO-DATE
+2026-12-30T10:35:12.1691742Z > Task :app-process:mergeReleaseAssets
+2026-12-30T10:35:12.1692252Z > Task :hidden-api:extractProguardFiles
+2026-12-30T10:35:12.1692938Z > Task :app-process:createFullJarRelease
+2026-12-30T10:35:12.1693474Z > Task :app-process:extractProguardFiles
+2026-12-30T10:35:12.1693984Z > Task :hidden-api:processReleaseManifest
+2026-12-30T10:35:12.1694510Z > Task :hidden-api:prepareLintJarForPublish
+2026-12-30T10:35:12.1695082Z > Task :app-process:prepareLintJarForPublish
+2026-12-30T10:35:12.2606818Z > Task :ui-md3:extractProguardFiles
+2026-12-30T10:35:12.2636488Z > Task :ui-md3:prepareLintJarForPublish
+2026-12-30T10:35:12.2666847Z > Task :ui-miuix:extractProguardFiles
+2026-12-30T10:35:12.2696400Z > Task :ui-miuix:prepareLintJarForPublish
+2026-12-30T10:35:12.2721033Z > Task :ui-md3:extractDeepLinksForAarRelease
+2026-12-30T10:35:12.2746457Z > Task :ui-miuix:extractDeepLinksForAarRelease FROM-CACHE
+2026-12-30T10:35:12.2747115Z > Task :app-process:checkReleaseAarMetadata
+2026-12-30T10:35:12.3570022Z > Task :app-process:extractDeepLinksForAarRelease FROM-CACHE
+2026-12-30T10:35:13.1577369Z > Task :hidden-api:generateReleaseLintModel
+2026-12-30T10:35:13.1606447Z > Task :hidden-api:checkReleaseAarMetadata
+2026-12-30T10:35:13.1610728Z > Task :hidden-api:extractDeepLinksForAarRelease FROM-CACHE
+2026-12-30T10:35:13.2557680Z > Task :app:prepareLibraryDefinitionsUnstableRelease
+2026-12-30T10:35:13.3572857Z > Task :app:extractUnstableReleaseSupportedLocales
+2026-12-30T10:35:13.3634263Z > Task :app:mapUnstableReleaseSourceSetPaths
+2026-12-30T10:35:13.3646931Z > Task :app:generateUnstableReleaseResources
+2026-12-30T10:35:13.6587277Z > Task :app:processUnstableReleaseNavigationResources
+2026-12-30T10:35:16.2558076Z > Task :app:javaPreCompileUnstableRelease
+2026-12-30T10:35:16.2606616Z > Task :ui-core:javaPreCompileRelease FROM-CACHE
+2026-12-30T10:35:16.2607685Z > Task :ui-core:extractReleaseSupportedLocales FROM-CACHE
+2026-12-30T10:35:16.2626397Z > Task :app:generateUnstableReleaseLocaleConfig
+2026-12-30T10:35:17.8567055Z > Task :app:packageUnstableReleaseResources
+2026-12-30T10:35:17.9558417Z > Task :app:parseUnstableReleaseLocalResources
+2026-12-30T10:35:17.9577244Z > Task :app:generateUnstableReleaseRFile
+2026-12-30T10:35:17.9616601Z > Task :ui-core:prepareReleaseArtProfile
+2026-12-30T10:35:18.3567617Z > Task :app:mergeUnstableReleaseArtProfile
+2026-12-30T10:35:18.3586764Z > Task :ui-core:writeReleaseAarMetadata
+2026-12-30T10:35:18.8596929Z > Task :app:checkUnstableReleaseAarMetadata
+2026-12-30T10:35:18.8612451Z > Task :app:compileUnstableReleaseNavigationResources
+2026-12-30T10:35:23.6645718Z > Task :hidden-api:extractReleaseAnnotations
+2026-12-30T10:35:23.6646662Z > Task :app-process:extractReleaseAnnotations
+2026-12-30T10:35:23.6696423Z > Task :ui-core:extractDeepLinksRelease FROM-CACHE
+2026-12-30T10:35:23.6756946Z > Task :app:createUnstableReleaseCompatibleScreenManifests
+2026-12-30T10:35:23.6806579Z > Task :app:extractDeepLinksUnstableRelease
+2026-12-30T10:35:23.6825202Z > Task :app:extractProguardFiles
+2026-12-30T10:35:23.7558926Z > Task :app:mergeUnstableReleaseStartupProfile
+2026-12-30T10:35:23.7618263Z > Task :ui-core:mapReleaseSourceSetPaths
+2026-12-30T10:35:23.7669699Z > Task :ui-core:compileReleaseLibraryResources FROM-CACHE
+2026-12-30T10:35:23.7719006Z > Task :app:generateUnstableReleaseAssets UP-TO-DATE
+2026-12-30T10:35:23.7806669Z > Task :ui-core:generateReleaseAssets UP-TO-DATE
+2026-12-30T10:35:24.3570217Z > Task :ui-core:mergeReleaseAssets
+2026-12-30T10:35:24.4566815Z > Task :ui-core:processReleaseManifest
+2026-12-30T10:35:24.5566866Z > Task :app-process:generateReleaseLintModel
+2026-12-30T10:35:24.5590710Z > Task :ui-core:extractProguardFiles
+2026-12-30T10:35:25.1561850Z > Task :ui-core:prepareLintJarForPublish
+2026-12-30T10:35:25.2607044Z > Task :app:mergeUnstableReleaseAssets
+2026-12-30T10:35:26.4606887Z > Task :app:mergeUnstableReleaseResources
+2026-12-30T10:35:26.5566910Z > Task :app:processUnstableReleaseMainManifest
+2026-12-30T10:35:26.7597132Z > Task :app:processUnstableReleaseManifest
+2026-12-30T10:35:26.7617900Z > Task :app:processUnstableReleaseManifestForPackage
+2026-12-30T10:35:27.5607013Z > Task :ui-md3:checkReleaseAarMetadata
+2026-12-30T10:35:27.6580968Z > Task :ui-miuix:checkReleaseAarMetadata
+2026-12-30T10:35:27.6628994Z > Task :app-process:mergeReleaseConsumerProguardFiles
+2026-12-30T10:35:27.7567411Z > Task :app-process:mergeReleaseJavaResource
+2026-12-30T10:35:27.7626872Z > Task :app-process:syncReleaseLibJars
+2026-12-30T10:35:27.7658429Z > Task :app-process:bundleReleaseLocalLintAar
+2026-12-30T10:35:27.7668491Z > Task :hidden-api:generateReleaseAssets UP-TO-DATE
+2026-12-30T10:35:27.9558142Z > Task :hidden-api:mergeReleaseAssets
+2026-12-30T10:35:27.9587036Z > Task :hidden-api:mergeReleaseGeneratedProguardFiles
+2026-12-30T10:35:27.9588052Z > Task :hidden-api:mergeReleaseConsumerProguardFiles
+2026-12-30T10:35:27.9616596Z > Task :hidden-api:prepareReleaseArtProfile
+2026-12-30T10:35:27.9646585Z > Task :hidden-api:mergeReleaseJavaResource
+2026-12-30T10:35:28.0557212Z > Task :app:compressUnstableReleaseAssets
+2026-12-30T10:35:28.1557929Z > Task :hidden-api:syncReleaseLibJars
+2026-12-30T10:35:28.1576973Z > Task :hidden-api:writeReleaseAarMetadata
+2026-12-30T10:35:28.1606657Z > Task :hidden-api:bundleReleaseLocalLintAar
+2026-12-30T10:35:28.1626736Z > Task :hidden-api:writeReleaseLintModelMetadata
+2026-12-30T10:35:28.6589339Z > Task :ui-core:checkReleaseAarMetadata
+2026-12-30T10:35:28.6647086Z > Task :ui-core:extractDeepLinksForAarRelease FROM-CACHE
+2026-12-30T10:35:29.7557682Z > Task :ui-core:compileReleaseKotlin
+2026-12-30T10:35:30.3558167Z > Task :ui-core:extractReleaseAnnotations
+2026-12-30T10:35:30.3566951Z > Task :app-process:writeReleaseLintModelMetadata
+2026-12-30T10:35:30.6579104Z > Task :app:processUnstableReleaseResources
+2026-12-30T10:35:30.6633584Z > Task :ui-core:writeReleaseLintModelMetadata
+2026-12-30T10:35:30.6656938Z > Task :ui-md3:writeReleaseLintModelMetadata
+2026-12-30T10:35:30.6686728Z > Task :ui-miuix:writeReleaseLintModelMetadata
+2026-12-30T10:35:30.6716492Z > Task :app-process:generateReleaseLintVitalModel
+2026-12-30T10:35:30.6717195Z > Task :hidden-api:generateReleaseLintVitalModel
+2026-12-30T10:35:32.2586993Z > Task :app:validateSigningUnstableRelease
+2026-12-30T10:35:32.2616770Z > Task :app:writeUnstableReleaseAppMetadata
+2026-12-30T10:35:32.3577071Z > Task :app:writeUnstableReleaseSigningConfigVersions
+2026-12-30T10:35:38.4566987Z > Task :app-process:lintVitalAnalyzeRelease
+2026-12-30T10:35:38.4576666Z > Task :hidden-api:lintVitalAnalyzeRelease
+2026-12-30T10:35:41.2557775Z > Task :ui-core:compileReleaseJavaWithJavac NO-SOURCE
+2026-12-30T10:35:41.2596663Z > Task :ui-core:mergeReleaseGeneratedProguardFiles
+2026-12-30T10:35:41.2597621Z > Task :ui-core:exportReleaseConsumerProguardFiles
+2026-12-30T10:35:41.2626583Z > Task :ui-core:bundleLibCompileToJarRelease
+2026-12-30T10:35:41.2647839Z > Task :ui-core:bundleLibRuntimeToJarRelease
+2026-12-30T10:35:41.2686474Z > Task :ui-core:compressReleaseJavaRes
+2026-12-30T10:35:41.2687743Z > Task :ui-core:createFullJarRelease
+2026-12-30T10:35:44.2576931Z > Task :ui-md3:extractReleaseAnnotations
+2026-12-30T10:35:44.5586809Z > Task :ui-miuix:extractReleaseAnnotations
+2026-12-30T10:35:44.9587049Z > Task :ui-core:generateReleaseLintModel
+2026-12-30T10:35:44.9602907Z > Task :ui-core:mergeReleaseConsumerProguardFiles
+2026-12-30T10:35:44.9606978Z > Task :ui-core:mergeReleaseJavaResource
+2026-12-30T10:35:45.5598394Z > Task :ui-core:syncReleaseLibJars
+2026-12-30T10:35:45.5606627Z > Task :ui-core:bundleReleaseLocalLintAar
+2026-12-30T10:35:45.7556773Z > Task :ui-core:generateReleaseLintVitalModel
+2026-12-30T10:35:56.6603592Z > Task :ui-miuix:compileReleaseKotlin
+2026-12-30T10:35:56.6610906Z > Task :ui-miuix:compileReleaseJavaWithJavac NO-SOURCE
+2026-12-30T10:35:56.6693451Z > Task :ui-miuix:mergeReleaseGeneratedProguardFiles
+2026-12-30T10:35:56.6716712Z > Task :ui-miuix:exportReleaseConsumerProguardFiles
+2026-12-30T10:35:56.7576942Z > Task :ui-miuix:bundleLibCompileToJarRelease
+2026-12-30T10:35:56.7627001Z > Task :ui-miuix:bundleLibRuntimeToJarRelease
+2026-12-30T10:35:56.7716809Z > Task :ui-miuix:compressReleaseJavaRes
+2026-12-30T10:35:56.7907727Z > Task :ui-miuix:createFullJarRelease
+2026-12-30T10:35:57.1578160Z > Task :ui-md3:compileReleaseKotlin
+2026-12-30T10:35:57.1596835Z > Task :ui-md3:compileReleaseJavaWithJavac NO-SOURCE
+2026-12-30T10:35:57.1623309Z > Task :ui-md3:mergeReleaseGeneratedProguardFiles
+2026-12-30T10:35:57.1654574Z > Task :ui-md3:exportReleaseConsumerProguardFiles
+2026-12-30T10:35:57.1687301Z > Task :ui-md3:bundleLibRuntimeToJarRelease
+2026-12-30T10:35:57.1716638Z > Task :ui-md3:bundleLibCompileToJarRelease
+2026-12-30T10:35:57.2567874Z > Task :ui-md3:compressReleaseJavaRes
+2026-12-30T10:35:57.2636908Z > Task :ui-md3:createFullJarRelease
+2026-12-30T10:35:58.1582887Z > Task :ui-md3:generateReleaseLintModel
+2026-12-30T10:35:58.1616994Z > Task :ui-md3:mergeReleaseConsumerProguardFiles
+2026-12-30T10:35:58.1676493Z > Task :ui-md3:mergeReleaseJavaResource
+2026-12-30T10:35:58.2566762Z > Task :ui-md3:syncReleaseLibJars
+2026-12-30T10:35:58.2588727Z > Task :ui-md3:bundleReleaseLocalLintAar
+2026-12-30T10:35:58.3644225Z > Task :ui-miuix:generateReleaseLintModel
+2026-12-30T10:35:58.3656991Z > Task :ui-miuix:mergeReleaseConsumerProguardFiles
+2026-12-30T10:35:58.3662214Z > Task :ui-miuix:mergeReleaseJavaResource
+2026-12-30T10:35:58.4586902Z > Task :ui-miuix:syncReleaseLibJars
+2026-12-30T10:35:58.5586827Z > Task :ui-miuix:bundleReleaseLocalLintAar
+2026-12-30T10:36:06.4567051Z > Task :ui-core:lintVitalAnalyzeRelease
+2026-12-30T10:36:06.5576843Z > Task :ui-md3:generateReleaseLintVitalModel
+2026-12-30T10:36:06.5586791Z > Task :ui-miuix:generateReleaseLintVitalModel
+2026-12-30T10:36:06.8566838Z > Task :ui-md3:lintVitalAnalyzeRelease
+2026-12-30T10:36:07.9566992Z > Task :ui-miuix:lintVitalAnalyzeRelease
+2026-12-30T10:36:22.0557068Z > Task :app:kspUnstableReleaseKotlin
+2026-12-30T10:36:52.0570040Z > Task :app:compileUnstableReleaseKotlin
+2026-12-30T10:36:55.5558544Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/core/XposedModuleHost.kt:7:40 Unresolved reference 'initXposed'.
+2026-12-30T10:36:55.5561151Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:26 Unresolved reference 'ComponentActivityimport'.
+2026-12-30T10:36:55.5564004Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:50 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5565681Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:58 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5567502Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:59 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5568989Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:67 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5570445Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:68 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5571902Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:75 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5573365Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:76 Syntax error: Expecting a top level declaration.
+2026-12-30T10:36:55.5574862Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:6:87 Syntax error: imports are only allowed in the beginning of file.
+2026-12-30T10:36:55.5577010Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:56:32 Unresolved reference 'ComponentActivity'.
+2026-12-30T10:36:55.5582173Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:58:9 Unresolved reference 'ComponentActivity'.
+2026-12-30T10:36:55.5585362Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:58:15 Unresolved reference 'onCreate'.
+2026-12-30T10:36:55.5588671Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:59:9 Candidate 'fun ComponentActivity.enableEdgeToEdge(statusBarStyle: SystemBarStyle = ..., navigationBarStyle: SystemBarStyle = ...): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'XposedSettingsActivity'.
+2026-12-30T10:36:55.5592206Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:60:9 Candidate 'fun ComponentActivity.setContent(parent: CompositionContext? = ..., content: ComposableFunction0<Unit>): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'XposedSettingsActivity'.
+2026-12-30T10:36:55.5594172Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:77:45 Unresolved reference 'ComponentActivity'.
+2026-12-30T10:36:55.5595775Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:79:5 Unresolved reference 'BackHandler'.
+2026-12-30T10:36:55.5597462Z e: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/ui/XposedSettingsActivity.kt:99:39 Unresolved reference 'finish'.
+2026-12-30T10:36:55.6556953Z 
+2026-12-30T10:36:55.6587107Z > Task :app:compileUnstableReleaseKotlin FAILED
+2026-12-30T10:36:55.6588088Z > Task :app:copyRoomSchemas NO-SOURCE
+2026-12-30T10:36:55.7557446Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798626778453.json
+2026-12-30T10:36:55.7622069Z 
+2026-12-30T10:36:55.7622089Z 
+2026-12-30T10:36:55.7665703Z FAILURE: Build failed with an exception.
+2026-12-30T10:36:55.7667262Z [Incubating] Problems report is available at: file:///home/runner/work/InstallerX-Revived/InstallerX-Revived/build/reports/problems/problems-report.html
+2026-12-30T10:36:55.7746516Z 
+2026-12-30T10:36:55.7747050Z 217 actionable tasks: 195 executed, 22 from cache
+2026-12-30T10:36:55.7771029Z * What went wrong:
+2026-12-30T10:36:55.7847293Z Execution failed for task ':app:compileUnstableReleaseKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-30T10:36:55.7854039Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-30T10:36:55.7855423Z    > Kotlin compiler: UNRESOLVED_IMPORT
+2026-12-30T10:36:55.7856369Z        Kotlin compiler error
+2026-12-30T10:36:55.7857030Z          Unresolved reference 'initXposed'.
+2026-12-30T10:36:55.7858417Z          Location: /home/runner/work/InstallerX-Revived/InstallerX-Revived/app/src/main/java/com/rosan/installer/xposed/core/XposedModuleHost.kt:7
+2026-12-30T10:36:55.7861694Z 
+2026-12-30T10:36:55.7862054Z * Try:
+2026-12-30T10:36:55.7862750Z > Run with --info or --debug option to get more log output.
+2026-12-30T10:36:55.7863761Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-30T10:36:55.7864721Z > Get more help at https://help.gradle.org.
+2026-12-30T10:36:55.7865272Z 
+2026-12-30T10:36:55.7865606Z * Exception is:
+2026-12-30T10:36:55.7867211Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileUnstableReleaseKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-30T10:36:55.7869481Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+2026-12-30T10:36:55.7871099Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+2026-12-30T10:36:55.7872567Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
+2026-12-30T10:36:55.7875027Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
+2026-12-30T10:36:55.7878162Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
+2026-12-30T10:36:55.7880916Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
+2026-12-30T10:36:55.7883200Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
+2026-12-30T10:36:55.7890002Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
+2026-12-30T10:36:55.7893304Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
+2026-12-30T10:36:55.7896280Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
+2026-12-30T10:36:55.7914633Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
+2026-12-30T10:36:55.7930016Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
+2026-12-30T10:36:55.7931936Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-30T10:36:55.7933731Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-30T10:36:55.7941054Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:36:55.7942926Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.7946019Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:36:55.7947885Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.7949568Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-30T10:36:55.7951431Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+2026-12-30T10:36:55.7953061Z 	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+2026-12-30T10:36:55.7954550Z 	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+2026-12-30T10:36:55.7956574Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
+2026-12-30T10:36:55.7958189Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+2026-12-30T10:36:55.7959899Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+2026-12-30T10:36:55.7961571Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+2026-12-30T10:36:55.7963209Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+2026-12-30T10:36:55.7964854Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-12-30T10:36:55.7967465Z Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-30T10:36:55.7970054Z 	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+2026-12-30T10:36:55.7971950Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+2026-12-30T10:36:55.7973364Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-30T10:36:55.7975113Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:401)
+2026-12-30T10:36:55.7976865Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-30T10:36:55.7978277Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:396)
+2026-12-30T10:36:55.7979817Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:256)
+2026-12-30T10:36:55.7981264Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:238)
+2026-12-30T10:36:55.7987086Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+2026-12-30T10:36:55.7988542Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-30T10:36:55.7989888Z 	at org.gradle.internal.resources.MultiLockRegistry.whileDisallowingLockChanges(MultiLockRegistry.java:83)
+2026-12-30T10:36:55.7992133Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:261)
+2026-12-30T10:36:55.7994090Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+2026-12-30T10:36:55.7996151Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+2026-12-30T10:36:55.7997817Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+2026-12-30T10:36:55.7999363Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+2026-12-30T10:36:55.8000801Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:282)
+2026-12-30T10:36:55.8002529Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-30T10:36:55.8004257Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-30T10:36:55.8006116Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:36:55.8007775Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8009423Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:36:55.8011130Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8012779Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-30T10:36:55.8014323Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:259)
+2026-12-30T10:36:55.8018120Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:242)
+2026-12-30T10:36:55.8019847Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:225)
+2026-12-30T10:36:55.8037359Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:191)
+2026-12-30T10:36:55.8038897Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+2026-12-30T10:36:55.8040376Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+2026-12-30T10:36:55.8041732Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+2026-12-30T10:36:55.8043002Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+2026-12-30T10:36:55.8044872Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-30T10:36:55.8047332Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-30T10:36:55.8049596Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:36:55.8051343Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8053101Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:36:55.8054957Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8056979Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-30T10:36:55.8058393Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+2026-12-30T10:36:55.8059629Z 	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+2026-12-30T10:36:55.8061087Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+2026-12-30T10:36:55.8062896Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+2026-12-30T10:36:55.8064297Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+2026-12-30T10:36:55.8066037Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+2026-12-30T10:36:55.8067998Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+2026-12-30T10:36:55.8069899Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+2026-12-30T10:36:55.8071812Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+2026-12-30T10:36:55.8073419Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8074993Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+2026-12-30T10:36:55.8077098Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+2026-12-30T10:36:55.8078998Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+2026-12-30T10:36:55.8080995Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+2026-12-30T10:36:55.8082930Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+2026-12-30T10:36:55.8084724Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+2026-12-30T10:36:55.8086585Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8088040Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+2026-12-30T10:36:55.8089722Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+2026-12-30T10:36:55.8091419Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$3(BuildCacheStep.java:104)
+2026-12-30T10:36:55.8093053Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$1(BuildCacheStep.java:104)
+2026-12-30T10:36:55.8094332Z 	at org.gradle.internal.Try$Success.map(Try.java:170)
+2026-12-30T10:36:55.8095514Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+2026-12-30T10:36:55.8097208Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+2026-12-30T10:36:55.8098392Z 	at org.gradle.internal.Either$Left.fold(Either.java:116)
+2026-12-30T10:36:55.8099474Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+2026-12-30T10:36:55.8100819Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+2026-12-30T10:36:55.8102433Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+2026-12-30T10:36:55.8104086Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+2026-12-30T10:36:55.8106177Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+2026-12-30T10:36:55.8107766Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8109206Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+2026-12-30T10:36:55.8110787Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+2026-12-30T10:36:55.8112273Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+2026-12-30T10:36:55.8113720Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+2026-12-30T10:36:55.8115779Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+2026-12-30T10:36:55.8119106Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+2026-12-30T10:36:55.8121342Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+2026-12-30T10:36:55.8123570Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+2026-12-30T10:36:55.8125641Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+2026-12-30T10:36:55.8130413Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+2026-12-30T10:36:55.8132295Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+2026-12-30T10:36:55.8134005Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+2026-12-30T10:36:55.8135559Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8137242Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
+2026-12-30T10:36:55.8138835Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
+2026-12-30T10:36:55.8157439Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
+2026-12-30T10:36:55.8163092Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
+2026-12-30T10:36:55.8165070Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+2026-12-30T10:36:55.8167763Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+2026-12-30T10:36:55.8170130Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+2026-12-30T10:36:55.8172440Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+2026-12-30T10:36:55.8174445Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+2026-12-30T10:36:55.8176497Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+2026-12-30T10:36:55.8178087Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8179863Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+2026-12-30T10:36:55.8182457Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+2026-12-30T10:36:55.8184601Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+2026-12-30T10:36:55.8186531Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8188099Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+2026-12-30T10:36:55.8189947Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+2026-12-30T10:36:55.8191496Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8193149Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+2026-12-30T10:36:55.8194921Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
+2026-12-30T10:36:55.8197355Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+2026-12-30T10:36:55.8199373Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+2026-12-30T10:36:55.8201040Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-30T10:36:55.8202482Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+2026-12-30T10:36:55.8204022Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+2026-12-30T10:36:55.8206299Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-30T10:36:55.8208473Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-30T10:36:55.8210650Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+2026-12-30T10:36:55.8212492Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+2026-12-30T10:36:55.8213990Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+2026-12-30T10:36:55.8215403Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+2026-12-30T10:36:55.8217223Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+2026-12-30T10:36:55.8218750Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+2026-12-30T10:36:55.8260775Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
+2026-12-30T10:36:55.8280929Z 	... 25 more
+2026-12-30T10:36:55.8296896Z Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'initXposed'.
+2026-12-30T10:36:55.8299409Z 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
+2026-12-30T10:36:55.8341058Z 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
+2026-12-30T10:36:55.8344979Z 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
+2026-12-30T10:36:55.8347018Z 	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+2026-12-30T10:36:55.8348605Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+2026-12-30T10:36:55.8350280Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+2026-12-30T10:36:55.8351936Z 	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+2026-12-30T10:36:55.8354156Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+2026-12-30T10:36:55.8355736Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+2026-12-30T10:36:55.8362522Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+2026-12-30T10:36:55.8364286Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-30T10:36:55.8385689Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-30T10:36:55.8387876Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:36:55.8389594Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8391714Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:36:55.8395700Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:36:55.8397695Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-30T10:36:55.8403818Z 	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+2026-12-30T10:36:55.8407276Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+2026-12-30T10:36:55.8408984Z 	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$1(DefaultWorkerExecutor.java:169)
+2026-12-30T10:36:55.8419176Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+2026-12-30T10:36:55.8426915Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$600(DefaultConditionalExecutionQueue.java:112)
+2026-12-30T10:36:55.8440794Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+2026-12-30T10:36:55.8466829Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-30T10:36:55.8497214Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+2026-12-30T10:36:55.8519186Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-30T10:36:55.8520987Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+2026-12-30T10:36:55.8522768Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+2026-12-30T10:36:55.8524447Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+2026-12-30T10:36:55.8526344Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+2026-12-30T10:36:55.8528076Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+2026-12-30T10:36:55.8529929Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+2026-12-30T10:36:55.8531927Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+2026-12-30T10:36:55.8533188Z 	... 2 more
+2026-12-30T10:36:55.8533528Z 
+2026-12-30T10:36:55.8533675Z 
+2026-12-30T10:36:55.8533970Z BUILD FAILED in 4m 19s
+2026-12-30T10:36:56.2353778Z ##[error]Process completed with exit code 1.
+2026-12-30T10:36:56.2527495Z Post job cleanup.
+2026-12-30T10:36:56.5520568Z In post-action step
+2026-12-30T10:36:56.5531811Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-30T10:36:56.6608589Z Cache is read-only: will not save state for use in subsequent builds.
+2026-12-30T10:36:56.6614042Z ##[group]Generating Job Summary
+2026-12-30T10:36:56.6622405Z 
+2026-12-30T10:36:56.6622561Z 
+2026-12-30T10:36:56.6622854Z <table>
+2026-12-30T10:36:56.6623303Z     <tr>
+2026-12-30T10:36:56.6623772Z         <th>Gradle Root Project</th>
+2026-12-30T10:36:56.6624370Z         <th>Requested Tasks</th>
+2026-12-30T10:36:56.6624926Z         <th>Gradle Version</th>
+2026-12-30T10:36:56.6625473Z         <th>Build Outcome</th>
+2026-12-30T10:36:56.6626472Z         <th>Build&nbsp;Scan®</th>
+2026-12-30T10:36:56.6627035Z     </tr>
+2026-12-30T10:36:56.6627783Z     <tr>
+2026-12-30T10:36:56.6628458Z         <td>InstallerX-Revived</td>
+2026-12-30T10:36:56.6629071Z         <td>assembleUnstableRelease</td>
+2026-12-30T10:36:56.6629685Z         <td align='center'>9.9.4</td>
+2026-12-30T10:36:56.6630665Z         <td align='center'>:x:</td>
+2026-12-30T10:36:56.6632061Z         <td><a href="https://scans.gradle.com" rel="nofollow" target="_blank"><img src="https://img.shields.io/badge/Not%20published-lightgrey" alt="Build Scan not published" /></a></td>
+2026-12-30T10:36:56.6633359Z     </tr>
+2026-12-30T10:36:56.6633759Z </table>
+2026-12-30T10:36:56.6634051Z 
+2026-12-30T10:36:56.6634346Z ============================
+2026-12-30T10:36:56.6635029Z <h4>Gradle State Caching - ⚡ Enhanced (read-only)</h4>
+2026-12-30T10:36:56.6635510Z 
+2026-12-30T10:36:56.6637355Z **[Enhanced Caching](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#enhanced-caching)** uses the proprietary `gradle-actions-caching` provider. See [DISTRIBUTION.md](https://github.com/gradle/actions/blob/main/DISTRIBUTION.md) for terms of use and opt-out instructions.
+2026-12-30T10:36:56.6639381Z 
+2026-12-30T10:36:56.6639641Z <details>
+2026-12-30T10:36:56.6640246Z <summary>Entries: 0 restored, 0 saved - Expand for more details</summary>
+2026-12-30T10:36:56.6640834Z 
+2026-12-30T10:36:56.6642275Z [Cache was read-only](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#using-the-cache-read-only) — by default, the action only writes to the cache for jobs running on the default branch.
+2026-12-30T10:36:56.6643829Z 
+2026-12-30T10:36:56.6649936Z <pre>
+2026-12-30T10:36:56.6650447Z Entry: Gradle User Home
+2026-12-30T10:36:56.6651516Z     Requested Key : gradle-home-v2|Linux-X64|build_apk[21e6d849fb82ab1ddd62d33725089f70]-553bfbfad6c622de1912bf83212641a07db30aa8
+2026-12-30T10:36:56.6652652Z     Restored  Key : 
+2026-12-30T10:36:56.6653441Z               Size: 
+2026-12-30T10:36:56.6654193Z               Time: 
+2026-12-30T10:36:56.6654835Z               (Entry not restored: no match found)
+2026-12-30T10:36:56.6655619Z     Saved     Key : 
+2026-12-30T10:36:56.6656638Z               Size: 
+2026-12-30T10:36:56.6657296Z               Time: 
+2026-12-30T10:36:56.6657906Z               (Entry not saved: cache is read-only)
+2026-12-30T10:36:56.6658619Z </pre>
+2026-12-30T10:36:56.6659144Z </details>
+2026-12-30T10:36:56.6659532Z 
+2026-12-30T10:36:56.6660233Z ##[endgroup]
+2026-12-30T10:36:56.6684501Z Completed post-action step
+2026-12-30T10:36:56.6968335Z Post job cleanup.
+2026-12-30T10:36:56.8100808Z Post job cleanup.
+2026-12-30T10:36:56.9336538Z [command]/usr/bin/git version
+2026-12-30T10:36:56.9430376Z git version 2.56.1
+2026-12-30T10:36:56.9507173Z Temporarily overriding HOME='/home/runner/work/_temp/73205a7f-91a4-4c09-bf5e-cd360f53d631' before making global git config changes
+2026-12-30T10:36:56.9508690Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T10:36:56.9509765Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/InstallerX-Revived/InstallerX-Revived
+2026-12-30T10:36:56.9607460Z Removing SSH command configuration
+2026-12-30T10:36:56.9608386Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T10:36:56.9639299Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T10:36:57.0094303Z Removing HTTP extra header
+2026-12-30T10:36:57.0106867Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T10:36:57.0162916Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T10:36:57.0595497Z Removing includeIf entries pointing to credentials config files
+2026-12-30T10:36:57.0596575Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T10:36:57.0640542Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T10:36:57.1116809Z Cleaning up orphan processes
+2026-12-30T10:36:57.1561555Z Terminate orphan process: pid (2681) (java)
+2026-12-30T10:36:57.1634292Z Terminate orphan process: pid (2831) (java)
+2026-12-30T10:36:57.1673508Z Terminate orphan process: pid (3166) (java)

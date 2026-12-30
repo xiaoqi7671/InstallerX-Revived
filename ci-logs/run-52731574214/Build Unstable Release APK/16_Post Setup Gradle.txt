@@ -1,0 +1,50 @@
+﻿2026-12-30T10:36:56.2527484Z Post job cleanup.
+2026-12-30T10:36:56.5520533Z In post-action step
+2026-12-30T10:36:56.5531796Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-30T10:36:56.6608553Z Cache is read-only: will not save state for use in subsequent builds.
+2026-12-30T10:36:56.6614036Z ##[group]Generating Job Summary
+2026-12-30T10:36:56.6622390Z 
+2026-12-30T10:36:56.6622558Z 
+2026-12-30T10:36:56.6622851Z <table>
+2026-12-30T10:36:56.6623299Z     <tr>
+2026-12-30T10:36:56.6623768Z         <th>Gradle Root Project</th>
+2026-12-30T10:36:56.6624366Z         <th>Requested Tasks</th>
+2026-12-30T10:36:56.6624923Z         <th>Gradle Version</th>
+2026-12-30T10:36:56.6625470Z         <th>Build Outcome</th>
+2026-12-30T10:36:56.6626466Z         <th>Build&nbsp;Scan®</th>
+2026-12-30T10:36:56.6627031Z     </tr>
+2026-12-30T10:36:56.6627702Z     <tr>
+2026-12-30T10:36:56.6628453Z         <td>InstallerX-Revived</td>
+2026-12-30T10:36:56.6629067Z         <td>assembleUnstableRelease</td>
+2026-12-30T10:36:56.6629681Z         <td align='center'>9.9.4</td>
+2026-12-30T10:36:56.6630661Z         <td align='center'>:x:</td>
+2026-12-30T10:36:56.6632056Z         <td><a href="https://scans.gradle.com" rel="nofollow" target="_blank"><img src="https://img.shields.io/badge/Not%20published-lightgrey" alt="Build Scan not published" /></a></td>
+2026-12-30T10:36:56.6633355Z     </tr>
+2026-12-30T10:36:56.6633756Z </table>
+2026-12-30T10:36:56.6634047Z 
+2026-12-30T10:36:56.6634342Z ============================
+2026-12-30T10:36:56.6635025Z <h4>Gradle State Caching - ⚡ Enhanced (read-only)</h4>
+2026-12-30T10:36:56.6635506Z 
+2026-12-30T10:36:56.6637333Z **[Enhanced Caching](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#enhanced-caching)** uses the proprietary `gradle-actions-caching` provider. See [DISTRIBUTION.md](https://github.com/gradle/actions/blob/main/DISTRIBUTION.md) for terms of use and opt-out instructions.
+2026-12-30T10:36:56.6639377Z 
+2026-12-30T10:36:56.6639637Z <details>
+2026-12-30T10:36:56.6640241Z <summary>Entries: 0 restored, 0 saved - Expand for more details</summary>
+2026-12-30T10:36:56.6640830Z 
+2026-12-30T10:36:56.6642270Z [Cache was read-only](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#using-the-cache-read-only) — by default, the action only writes to the cache for jobs running on the default branch.
+2026-12-30T10:36:56.6643825Z 
+2026-12-30T10:36:56.6649927Z <pre>
+2026-12-30T10:36:56.6650443Z Entry: Gradle User Home
+2026-12-30T10:36:56.6651511Z     Requested Key : gradle-home-v2|Linux-X64|build_apk[21e6d849fb82ab1ddd62d33725089f70]-553bfbfad6c622de1912bf83212641a07db30aa8
+2026-12-30T10:36:56.6652649Z     Restored  Key : 
+2026-12-30T10:36:56.6653436Z               Size: 
+2026-12-30T10:36:56.6654189Z               Time: 
+2026-12-30T10:36:56.6654831Z               (Entry not restored: no match found)
+2026-12-30T10:36:56.6655592Z     Saved     Key : 
+2026-12-30T10:36:56.6656633Z               Size: 
+2026-12-30T10:36:56.6657292Z               Time: 
+2026-12-30T10:36:56.6657901Z               (Entry not saved: cache is read-only)
+2026-12-30T10:36:56.6658615Z </pre>
+2026-12-30T10:36:56.6659140Z </details>
+2026-12-30T10:36:56.6659526Z 
+2026-12-30T10:36:56.6660227Z ##[endgroup]
+2026-12-30T10:36:56.6684479Z Completed post-action step

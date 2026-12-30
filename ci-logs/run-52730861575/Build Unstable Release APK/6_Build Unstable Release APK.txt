@@ -1,0 +1,304 @@
+﻿2026-12-30T10:28:11.2560263Z ##[group]Run ./gradlew assembleUnstableRelease --no-configuration-cache --stacktrace
+2026-12-30T10:28:11.2560752Z [36;1m./gradlew assembleUnstableRelease --no-configuration-cache --stacktrace[0m
+2026-12-30T10:28:11.2589010Z shell: /usr/bin/bash -e {0}
+2026-12-30T10:28:11.2589219Z env:
+2026-12-30T10:28:11.2589439Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:28:11.2589768Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:28:11.2590039Z   MAVEN_ARGS: -ntp
+2026-12-30T10:28:11.2590239Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-30T10:28:11.2590484Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-30T10:28:11.2590713Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-30T10:28:11.2591057Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-30T10:28:11.2591423Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-30T10:28:11.2591822Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-30T10:28:11.2592087Z   GITHUB_ACTOR: xiaoqi7671
+2026-12-30T10:28:11.2594242Z   GITHUB_TOKEN: ***
+2026-12-30T10:28:11.2594438Z ##[endgroup]
+2026-12-30T10:28:11.3449896Z Fetching distribution.
+2026-12-30T10:28:11.3457136Z Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+2026-12-30T10:28:12.4191751Z ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+2026-12-30T10:28:13.4209045Z 
+2026-12-30T10:28:13.4213553Z Welcome to Gradle 9.9.4!
+2026-12-30T10:28:13.4214160Z 
+2026-12-30T10:28:13.4229124Z Here are the highlights of this release:
+2026-12-30T10:28:13.4249412Z  - Performance improvements for Kotlin DSL compilation
+2026-12-30T10:28:13.4257649Z  - Test filtering for non-method JUnit Platform tests
+2026-12-30T10:28:13.4258858Z  - Wrapper settings preserved on upgrade
+2026-12-30T10:28:13.4259162Z  - Predefined groups in the Problems API
+2026-12-30T10:28:13.4259320Z 
+2026-12-30T10:28:13.4259505Z For more details see https://docs.gradle.org/9.9.4/release-notes.html
+2026-12-30T10:28:13.4259739Z 
+2026-12-30T10:28:13.5226759Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-12-30T10:28:51.6229769Z Type-safe project accessors is an incubating feature.
+2026-12-30T10:28:54.0213179Z > Task :build-plugins:checkKotlinCompilerVersion
+2026-12-30T10:28:54.0214260Z > Task :build-plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-30T10:28:57.5201610Z > Task :build-plugins:generateExternalPluginSpecBuilders
+2026-12-30T10:28:57.6201126Z > Task :build-plugins:extractPrecompiledScriptPluginPlugins
+2026-12-30T10:29:06.5201431Z > Task :build-plugins:generateScriptPluginAdapters
+2026-12-30T10:29:06.5202171Z > Task :build-plugins:pluginDescriptors
+2026-12-30T10:29:06.5202780Z > Task :build-plugins:processResources
+2026-12-30T10:29:11.9228950Z > Task :build-plugins:compilePluginsBlocks
+2026-12-30T10:29:28.6201769Z > Task :build-plugins:generatePrecompiledScriptPluginAccessors
+2026-12-30T10:29:39.3201346Z > Task :build-plugins:compileKotlin
+2026-12-30T10:29:39.3206446Z > Task :build-plugins:compileJava NO-SOURCE
+2026-12-30T10:29:39.3206965Z > Task :build-plugins:classes
+2026-12-30T10:29:39.4201627Z > Task :build-plugins:jar
+2026-12-30T10:29:48.9219094Z 
+2026-12-30T10:29:48.9259544Z > Configure project :app
+2026-12-30T10:29:48.9281389Z WARNING: The option setting 'android.r8.maxWorkers=4' is experimental.
+2026-12-30T10:29:48.9282479Z The current default is '1'.
+2026-12-30T10:29:48.9283617Z Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+2026-12-30T10:29:50.6201962Z No custom signing info. Debug build will use the default debug keystore.
+2026-12-30T10:29:50.6204526Z No custom signing info. Release build will use the default debug keystore.
+2026-12-30T10:30:19.0211755Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798626507749.json
+2026-12-30T10:30:19.1269089Z 
+2026-12-30T10:30:19.1289524Z FAILURE: Build failed with an exception.
+2026-12-30T10:30:19.1290012Z 
+2026-12-30T10:30:19.1290211Z * What went wrong:
+2026-12-30T10:30:19.1290898Z Could not determine the dependencies of task ':app:processUnstableReleaseNavigationResources'.
+2026-12-30T10:30:19.1291847Z > Could not resolve all dependencies for configuration ':app:UnstableReleaseRuntimeClasspath'.
+2026-12-30T10:30:19.1292702Z    > Could not find top.yukonga.miuix.kmp:miuix-core-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1293280Z      Required by:
+2026-12-30T10:30:19.1293616Z          project ':app'
+2026-12-30T10:30:19.1294018Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1294642Z    > Could not find top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1295251Z      Required by:
+2026-12-30T10:30:19.1295602Z          project ':app'
+2026-12-30T10:30:19.1296474Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1297092Z    > Could not find top.yukonga.miuix.kmp:miuix-material-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1297713Z      Required by:
+2026-12-30T10:30:19.1298070Z          project ':app'
+2026-12-30T10:30:19.1298454Z          project ':app' > project ':ui-md3'
+2026-12-30T10:30:19.1299091Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1299551Z          project ':app' > project ':ui-core'
+2026-12-30T10:30:19.1300149Z    > Could not find top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1300745Z      Required by:
+2026-12-30T10:30:19.1301085Z          project ':app'
+2026-12-30T10:30:19.1301470Z          project ':app' > project ':ui-core'
+2026-12-30T10:30:19.1302088Z    > Could not find top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1302700Z      Required by:
+2026-12-30T10:30:19.1303101Z          project ':app'
+2026-12-30T10:30:19.1303501Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1304166Z    > Could not find top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1304818Z      Required by:
+2026-12-30T10:30:19.1305172Z          project ':app'
+2026-12-30T10:30:19.1305569Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1306175Z    > Could not find top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1306799Z      Required by:
+2026-12-30T10:30:19.1307139Z          project ':app'
+2026-12-30T10:30:19.1307726Z    > Could not find top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1308377Z      Required by:
+2026-12-30T10:30:19.1308893Z          project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1309249Z 
+2026-12-30T10:30:19.1309434Z * Try:
+2026-12-30T10:30:19.1309853Z > Run with --info or --debug option to get more log output.
+2026-12-30T10:30:19.1310507Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-30T10:30:19.1311148Z > Get more help at https://help.gradle.org.
+2026-12-30T10:30:19.1311496Z 
+2026-12-30T10:30:19.1311683Z * Exception is:
+2026-12-30T10:30:19.1312657Z org.gradle.api.internal.tasks.TaskDependencyResolveException: Could not determine the dependencies of task ':app:processUnstableReleaseNavigationResources'.
+2026-12-30T10:30:19.1314280Z 	at org.gradle.api.internal.tasks.CachingTaskDependencyResolveContext.getDependencies(CachingTaskDependencyResolveContext.java:70)
+2026-12-30T10:30:19.1315684Z 	at org.gradle.execution.plan.TaskDependencyResolver.resolveDependenciesFor(TaskDependencyResolver.java:51)
+2026-12-30T10:30:19.1316779Z 	at org.gradle.execution.plan.LocalTaskNode.getDependencies(LocalTaskNode.java:153)
+2026-12-30T10:30:19.1317706Z 	at org.gradle.execution.plan.LocalTaskNode.resolveDependencies(LocalTaskNode.java:127)
+2026-12-30T10:30:19.1318912Z 	at org.gradle.execution.plan.DefaultExecutionPlan.discoverNodeRelationships(DefaultExecutionPlan.java:194)
+2026-12-30T10:30:19.1320043Z 	at org.gradle.execution.plan.DefaultExecutionPlan.doAddEntryNodes(DefaultExecutionPlan.java:165)
+2026-12-30T10:30:19.1321379Z 	at org.gradle.execution.plan.DefaultExecutionPlan.addEntryTasks(DefaultExecutionPlan.java:134)
+2026-12-30T10:30:19.1322424Z 	at org.gradle.execution.plan.DefaultExecutionPlan.addEntryTasks(DefaultExecutionPlan.java:126)
+2026-12-30T10:30:19.1323704Z 	at org.gradle.execution.TaskNameResolvingBuildTaskScheduler.scheduleRequestedTasks(TaskNameResolvingBuildTaskScheduler.java:65)
+2026-12-30T10:30:19.1324618Z 10 actionable tasks: 10 executed
+2026-12-30T10:30:19.1325490Z 	at org.gradle.execution.DefaultTasksBuildTaskScheduler.scheduleRequestedTasks(DefaultTasksBuildTaskScheduler.java:69)
+2026-12-30T10:30:19.1326926Z 	at org.gradle.initialization.DefaultTaskExecutionPreparer.lambda$scheduleRequestedTasks$0(DefaultTaskExecutionPreparer.java:47)
+2026-12-30T10:30:19.1328293Z 	at org.gradle.internal.build.BuildProjectRegistry.lambda$withMutableStateOfAllProjects$0(BuildProjectRegistry.java:63)
+2026-12-30T10:30:19.1329968Z 	at org.gradle.internal.build.BuildProjectRegistry.lambda$applyToMutableStateOfAllProjects$0(BuildProjectRegistry.java:81)
+2026-12-30T10:30:19.1331539Z 	at org.gradle.api.internal.project.DefaultProjectStateRegistry$DefaultBuildProjectRegistry.lambda$fromMutableStateOfAllProjects$0(DefaultProjectStateRegistry.java:272)
+2026-12-30T10:30:19.1333152Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+2026-12-30T10:30:19.1334308Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-30T10:30:19.1335436Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+2026-12-30T10:30:19.1336702Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+2026-12-30T10:30:19.1338031Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withReplacedLocks$0(DefaultWorkerLeaseService.java:441)
+2026-12-30T10:30:19.1339399Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:363)
+2026-12-30T10:30:19.1340605Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withReplacedLocks(DefaultWorkerLeaseService.java:440)
+2026-12-30T10:30:19.1342359Z 	at org.gradle.api.internal.project.DefaultProjectStateRegistry$DefaultBuildProjectRegistry.fromMutableStateOfAllProjects(DefaultProjectStateRegistry.java:271)
+2026-12-30T10:30:19.1343966Z 	at org.gradle.internal.build.BuildProjectRegistry.applyToMutableStateOfAllProjects(BuildProjectRegistry.java:80)
+2026-12-30T10:30:19.1345248Z 	at org.gradle.internal.build.BuildProjectRegistry.withMutableStateOfAllProjects(BuildProjectRegistry.java:63)
+2026-12-30T10:30:19.1346571Z 	at org.gradle.initialization.DefaultTaskExecutionPreparer.scheduleRequestedTasks(DefaultTaskExecutionPreparer.java:46)
+2026-12-30T10:30:19.1347974Z 	at org.gradle.initialization.VintageBuildModelController.lambda$scheduleRequestedTasks$0(VintageBuildModelController.java:75)
+2026-12-30T10:30:19.1349405Z 	at org.gradle.internal.model.StateTransitionController.lambda$inState$0(StateTransitionController.java:139)
+2026-12-30T10:30:19.1350568Z 	at org.gradle.internal.model.StateTransitionController.lambda$inState$1(StateTransitionController.java:154)
+2026-12-30T10:30:19.1351585Z 	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+2026-12-30T10:30:19.1352607Z 	at org.gradle.internal.model.StateTransitionController.inState(StateTransitionController.java:150)
+2026-12-30T10:30:19.1353698Z 	at org.gradle.internal.model.StateTransitionController.inState(StateTransitionController.java:138)
+2026-12-30T10:30:19.1354909Z 	at org.gradle.initialization.VintageBuildModelController.scheduleRequestedTasks(VintageBuildModelController.java:75)
+2026-12-30T10:30:19.1356454Z 	at org.gradle.internal.build.DefaultBuildLifecycleController$DefaultWorkGraphBuilder.addRequestedTasks(DefaultBuildLifecycleController.java:413)
+2026-12-30T10:30:19.1358052Z 	at org.gradle.internal.buildtree.DefaultBuildTreeWorkPreparer.lambda$scheduleRequestedTasks$1(DefaultBuildTreeWorkPreparer.java:40)
+2026-12-30T10:30:19.1359992Z 	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$populateWorkGraph$1(DefaultBuildLifecycleController.java:198)
+2026-12-30T10:30:19.1361344Z 	at org.gradle.internal.build.DefaultBuildWorkPreparer.populateWorkGraph(DefaultBuildWorkPreparer.java:47)
+2026-12-30T10:30:19.1369832Z 	at org.gradle.internal.build.BuildOperationFiringBuildWorkPreparer$PopulateWorkGraph.populateTaskGraph(BuildOperationFiringBuildWorkPreparer.java:107)
+2026-12-30T10:30:19.1371402Z 	at org.gradle.internal.build.BuildOperationFiringBuildWorkPreparer$PopulateWorkGraph.run(BuildOperationFiringBuildWorkPreparer.java:93)
+2026-12-30T10:30:19.1372697Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-30T10:30:19.1374072Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-30T10:30:19.1375211Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:30:19.1376313Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1377442Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:30:19.1378717Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1379807Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-30T10:30:19.1381089Z 	at org.gradle.internal.build.BuildOperationFiringBuildWorkPreparer.populateWorkGraph(BuildOperationFiringBuildWorkPreparer.java:68)
+2026-12-30T10:30:19.1382517Z 	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$populateWorkGraph$0(DefaultBuildLifecycleController.java:198)
+2026-12-30T10:30:19.1383781Z 	at org.gradle.internal.model.StateTransitionController.lambda$inState$0(StateTransitionController.java:139)
+2026-12-30T10:30:19.1384873Z 	at org.gradle.internal.model.StateTransitionController.lambda$inState$1(StateTransitionController.java:154)
+2026-12-30T10:30:19.1385830Z 	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+2026-12-30T10:30:19.1386758Z 	at org.gradle.internal.model.StateTransitionController.inState(StateTransitionController.java:150)
+2026-12-30T10:30:19.1387789Z 	at org.gradle.internal.model.StateTransitionController.inState(StateTransitionController.java:138)
+2026-12-30T10:30:19.1389071Z 	at org.gradle.internal.build.DefaultBuildLifecycleController.populateWorkGraph(DefaultBuildLifecycleController.java:198)
+2026-12-30T10:30:19.1390474Z 	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.populateWorkGraph(DefaultBuildWorkGraphController.java:156)
+2026-12-30T10:30:19.1391814Z 	at org.gradle.composite.internal.DefaultBuildController.populateWorkGraph(DefaultBuildController.java:76)
+2026-12-30T10:30:19.1393196Z 	at org.gradle.composite.internal.DefaultIncludedBuildTaskGraph$DefaultBuildTreeWorkGraphBuilder.withWorkGraph(DefaultIncludedBuildTaskGraph.java:156)
+2026-12-30T10:30:19.1394690Z 	at org.gradle.internal.buildtree.DefaultBuildTreeWorkPreparer.lambda$scheduleRequestedTasks$0(DefaultBuildTreeWorkPreparer.java:40)
+2026-12-30T10:30:19.1396084Z 	at org.gradle.composite.internal.DefaultIncludedBuildTaskGraph$DefaultBuildTreeWorkGraph$1.run(DefaultIncludedBuildTaskGraph.java:212)
+2026-12-30T10:30:19.1397340Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-30T10:30:19.1398470Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-30T10:30:19.1411260Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:30:19.1412392Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1413727Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:30:19.1414835Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1415911Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-30T10:30:19.1417183Z 	at org.gradle.composite.internal.DefaultIncludedBuildTaskGraph$DefaultBuildTreeWorkGraph.scheduleWork(DefaultIncludedBuildTaskGraph.java:207)
+2026-12-30T10:30:19.1418728Z 	at org.gradle.internal.buildtree.DefaultBuildTreeWorkPreparer.scheduleRequestedTasks(DefaultBuildTreeWorkPreparer.java:36)
+2026-12-30T10:30:19.1419958Z 	at org.gradle.internal.cc.impl.barrier.BarrierAwareBuildTreeWorkPreparer.scheduleRequestedTasks$lambda$0(BarrierAwareBuildTreeWorkPreparer.kt:34)
+2026-12-30T10:30:19.1421630Z 	at org.gradle.internal.cc.impl.barrier.VintageConfigurationTimeActionRunner.runConfigurationTimeAction(VintageConfigurationTimeActionRunner.kt:48)
+2026-12-30T10:30:19.1423026Z 	at org.gradle.internal.cc.impl.barrier.BarrierAwareBuildTreeWorkPreparer.scheduleRequestedTasks(BarrierAwareBuildTreeWorkPreparer.kt:33)
+2026-12-30T10:30:19.1424416Z 	at org.gradle.internal.cc.impl.VintageBuildTreeWorkController$scheduleAndRunRequestedTasks$1$finalizedGraph$1.call(VintageBuildTreeWorkController.kt:37)
+2026-12-30T10:30:19.1425909Z 	at org.gradle.internal.cc.impl.VintageBuildTreeWorkController$scheduleAndRunRequestedTasks$1$finalizedGraph$1.call(VintageBuildTreeWorkController.kt:37)
+2026-12-30T10:30:19.1426884Z 	at org.gradle.internal.Try.ofFailable(Try.java:46)
+2026-12-30T10:30:19.1427767Z 	at org.gradle.internal.cc.impl.VintageBuildTreeWorkController$scheduleAndRunRequestedTasks$1.apply(VintageBuildTreeWorkController.kt:37)
+2026-12-30T10:30:19.1429585Z 	at org.gradle.internal.cc.impl.VintageBuildTreeWorkController$scheduleAndRunRequestedTasks$1.apply(VintageBuildTreeWorkController.kt:36)
+2026-12-30T10:30:19.1430889Z 	at org.gradle.composite.internal.DefaultIncludedBuildTaskGraph.withNewWorkGraph(DefaultIncludedBuildTaskGraph.java:115)
+2026-12-30T10:30:19.1432239Z 	at org.gradle.internal.cc.impl.VintageBuildTreeWorkController.scheduleAndRunRequestedTasks(VintageBuildTreeWorkController.kt:36)
+2026-12-30T10:30:19.1433658Z 	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.lambda$scheduleAndRunTasks$0(DefaultBuildTreeLifecycleController.java:79)
+2026-12-30T10:30:19.1435058Z 	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.lambda$runBuild$0(DefaultBuildTreeLifecycleController.java:159)
+2026-12-30T10:30:19.1436289Z 	at org.gradle.internal.model.StateTransitionController.lambda$transition$2(StateTransitionController.java:227)
+2026-12-30T10:30:19.1437397Z 	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
+2026-12-30T10:30:19.1438640Z 	at org.gradle.internal.model.StateTransitionController.lambda$transition$1(StateTransitionController.java:227)
+2026-12-30T10:30:19.1439618Z 	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+2026-12-30T10:30:19.1440558Z 	at org.gradle.internal.model.StateTransitionController.transition(StateTransitionController.java:227)
+2026-12-30T10:30:19.1441745Z 	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.runBuild(DefaultBuildTreeLifecycleController.java:156)
+2026-12-30T10:30:19.1443186Z 	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.scheduleAndRunTasks(DefaultBuildTreeLifecycleController.java:79)
+2026-12-30T10:30:19.1444690Z 	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.scheduleAndRunTasks(DefaultBuildTreeLifecycleController.java:74)
+2026-12-30T10:30:19.1445959Z 	at org.gradle.tooling.internal.provider.ExecuteBuildActionRunner.run(ExecuteBuildActionRunner.java:31)
+2026-12-30T10:30:19.1446943Z 	at org.gradle.launcher.exec.ChainingBuildActionRunner.run(ChainingBuildActionRunner.java:35)
+2026-12-30T10:30:19.1448392Z 	at org.gradle.internal.buildtree.ProblemReportingBuildActionRunner.run(ProblemReportingBuildActionRunner.java:55)
+2026-12-30T10:30:19.1449798Z 	at org.gradle.launcher.exec.BuildOutcomeReportingBuildActionRunner.run(BuildOutcomeReportingBuildActionRunner.java:83)
+2026-12-30T10:30:19.1451115Z 	at org.gradle.tooling.internal.provider.FileSystemWatchingBuildActionRunner.run(FileSystemWatchingBuildActionRunner.java:118)
+2026-12-30T10:30:19.1452490Z 	at org.gradle.launcher.exec.BuildCompletionNotifyingBuildActionRunner.run(BuildCompletionNotifyingBuildActionRunner.java:64)
+2026-12-30T10:30:19.1453865Z 	at org.gradle.launcher.exec.RootBuildLifecycleBuildActionExecutor.lambda$execute$0(RootBuildLifecycleBuildActionExecutor.java:100)
+2026-12-30T10:30:19.1454957Z 	at org.gradle.composite.internal.DefaultRootBuildState.run(DefaultRootBuildState.java:114)
+2026-12-30T10:30:19.1456239Z 	at org.gradle.launcher.exec.RootBuildLifecycleBuildActionExecutor.execute(RootBuildLifecycleBuildActionExecutor.java:100)
+2026-12-30T10:30:19.1457558Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runBuildTreeLifecycle(DefaultBuildTreeActionExecutor.java:147)
+2026-12-30T10:30:19.1458909Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.access$100(DefaultBuildTreeActionExecutor.java:55)
+2026-12-30T10:30:19.1459836Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor$2.call(DefaultBuildTreeActionExecutor.java:109)
+2026-12-30T10:30:19.1460859Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor$2.call(DefaultBuildTreeActionExecutor.java:103)
+2026-12-30T10:30:19.1461894Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-30T10:30:19.1463102Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-30T10:30:19.1464258Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-30T10:30:19.1465272Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1466335Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-30T10:30:19.1467447Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-30T10:30:19.1468745Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-30T10:30:19.1469889Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runAsBuildOperation(DefaultBuildTreeActionExecutor.java:103)
+2026-12-30T10:30:19.1471130Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.lambda$runBuildTreeAction$0(DefaultBuildTreeActionExecutor.java:97)
+2026-12-30T10:30:19.1472343Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+2026-12-30T10:30:19.1473396Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-30T10:30:19.1474394Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+2026-12-30T10:30:19.1475502Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+2026-12-30T10:30:19.1476574Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+2026-12-30T10:30:19.1477628Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+2026-12-30T10:30:19.1478996Z 	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runBuildTreeAction(DefaultBuildTreeActionExecutor.java:97)
+2026-12-30T10:30:19.1480332Z 	at org.gradle.tooling.internal.provider.continuous.ContinuousBuildActionExecutor.execute(ContinuousBuildActionExecutor.java:111)
+2026-12-30T10:30:19.1481947Z 	at org.gradle.tooling.internal.provider.SubscribableBuildActionExecutor.execute(SubscribableBuildActionExecutor.java:72)
+2026-12-30T10:30:19.1483118Z 	at org.gradle.internal.session.DefaultBuildSessionContext.execute(DefaultBuildSessionContext.java:46)
+2026-12-30T10:30:19.1484499Z 	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor$ActionImpl.apply(BuildSessionLifecycleBuildActionExecutor.java:106)
+2026-12-30T10:30:19.1486187Z 	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor$ActionImpl.apply(BuildSessionLifecycleBuildActionExecutor.java:94)
+2026-12-30T10:30:19.1487463Z 	at org.gradle.internal.session.BuildSessionState.run(BuildSessionState.java:73)
+2026-12-30T10:30:19.1488823Z 	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor.execute(BuildSessionLifecycleBuildActionExecutor.java:67)
+2026-12-30T10:30:19.1490697Z 	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor.execute(BuildSessionLifecycleBuildActionExecutor.java:45)
+2026-12-30T10:30:19.1492302Z 	at org.gradle.internal.buildprocess.execution.StartParamsValidatingActionExecutor.execute(StartParamsValidatingActionExecutor.java:57)
+2026-12-30T10:30:19.1493819Z 	at org.gradle.internal.buildprocess.execution.StartParamsValidatingActionExecutor.execute(StartParamsValidatingActionExecutor.java:32)
+2026-12-30T10:30:19.1495375Z 	at org.gradle.internal.buildprocess.execution.SessionFailureReportingActionExecutor.execute(SessionFailureReportingActionExecutor.java:51)
+2026-12-30T10:30:19.1496942Z 	at org.gradle.internal.buildprocess.execution.SessionFailureReportingActionExecutor.execute(SessionFailureReportingActionExecutor.java:39)
+2026-12-30T10:30:19.1498364Z 	at org.gradle.internal.buildprocess.execution.SetupLoggingActionExecutor.execute(SetupLoggingActionExecutor.java:47)
+2026-12-30T10:30:19.1499902Z 	at org.gradle.internal.buildprocess.execution.SetupLoggingActionExecutor.execute(SetupLoggingActionExecutor.java:31)
+2026-12-30T10:30:19.1500939Z 	at org.gradle.launcher.daemon.server.exec.ExecuteBuild.doBuild(ExecuteBuild.java:70)
+2026-12-30T10:30:19.1501808Z 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
+2026-12-30T10:30:19.1502879Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1503950Z 	at org.gradle.launcher.daemon.server.exec.WatchForDisconnection.execute(WatchForDisconnection.java:39)
+2026-12-30T10:30:19.1505018Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1506091Z 	at org.gradle.launcher.daemon.server.exec.ResetDeprecationLogger.execute(ResetDeprecationLogger.java:29)
+2026-12-30T10:30:19.1507163Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1508334Z 	at org.gradle.launcher.daemon.server.exec.RequestStopIfSingleUsedDaemon.execute(RequestStopIfSingleUsedDaemon.java:35)
+2026-12-30T10:30:19.1509628Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1510676Z 	at org.gradle.launcher.daemon.server.exec.ForwardClientInput.lambda$execute$0(ForwardClientInput.java:40)
+2026-12-30T10:30:19.1511764Z 	at org.gradle.internal.daemon.clientinput.ClientInputForwarder.forwardInput(ClientInputForwarder.java:80)
+2026-12-30T10:30:19.1512809Z 	at org.gradle.launcher.daemon.server.exec.ForwardClientInput.execute(ForwardClientInput.java:37)
+2026-12-30T10:30:19.1513776Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1514751Z 	at org.gradle.launcher.daemon.server.exec.LogAndCheckHealth.execute(LogAndCheckHealth.java:64)
+2026-12-30T10:30:19.1515726Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1517133Z 	at org.gradle.launcher.daemon.server.exec.ApplyClientEnvironmentVariables.doBuild(ApplyClientEnvironmentVariables.java:82)
+2026-12-30T10:30:19.1518266Z 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
+2026-12-30T10:30:19.1519417Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1520360Z 	at org.gradle.launcher.daemon.server.exec.LogToClient.doBuild(LogToClient.java:63)
+2026-12-30T10:30:19.1521278Z 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
+2026-12-30T10:30:19.1522266Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1523395Z 	at org.gradle.launcher.daemon.server.exec.EstablishBuildEnvironment.doBuild(EstablishBuildEnvironment.java:74)
+2026-12-30T10:30:19.1524619Z 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
+2026-12-30T10:30:19.1525633Z 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
+2026-12-30T10:30:19.1526761Z 	at org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy$1.run(StartBuildOrRespondWithBusy.java:52)
+2026-12-30T10:30:19.1527927Z 	at org.gradle.launcher.daemon.server.DaemonStateCoordinator.lambda$runCommand$0(DaemonStateCoordinator.java:321)
+2026-12-30T10:30:19.1529549Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+2026-12-30T10:30:19.1530725Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-12-30T10:30:19.1532245Z Caused by: org.gradle.api.internal.artifacts.ivyservice.TypedResolveException: Could not resolve all dependencies for configuration ':app:UnstableReleaseRuntimeClasspath'.
+2026-12-30T10:30:19.1533787Z 	at org.gradle.api.internal.artifacts.ResolveExceptionMapper.mapFailures(ResolveExceptionMapper.java:62)
+2026-12-30T10:30:19.1535231Z 	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration$DefaultResolutionHost.consolidateFailures(DefaultConfiguration.java:1831)
+2026-12-30T10:30:19.1537067Z 	at org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection.visitDependencies(ResolutionBackedFileCollection.java:60)
+2026-12-30T10:30:19.1538976Z 	at org.gradle.api.internal.tasks.CachingTaskDependencyResolveContext$TaskGraphImpl.getNodeValues(CachingTaskDependencyResolveContext.java:108)
+2026-12-30T10:30:19.1540602Z 	at org.gradle.internal.graph.CachingDirectedGraphWalker$GraphWithEmptyEdges.getNodeValues(CachingDirectedGraphWalker.java:221)
+2026-12-30T10:30:19.1541933Z 	at org.gradle.internal.graph.CachingDirectedGraphWalker.doSearch(CachingDirectedGraphWalker.java:129)
+2026-12-30T10:30:19.1543092Z 	at org.gradle.internal.graph.CachingDirectedGraphWalker.findValues(CachingDirectedGraphWalker.java:81)
+2026-12-30T10:30:19.1544591Z 	at org.gradle.api.internal.tasks.CachingTaskDependencyResolveContext.getDependencies(CachingTaskDependencyResolveContext.java:67)
+2026-12-30T10:30:19.1545588Z 	... 157 more
+2026-12-30T10:30:19.1546507Z Cause 1: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-core-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1547569Z Required by:
+2026-12-30T10:30:19.1564478Z     project ':app'
+2026-12-30T10:30:19.1564815Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1565782Z Cause 2: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1566656Z Required by:
+2026-12-30T10:30:19.1566914Z     project ':app'
+2026-12-30T10:30:19.1567207Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1568129Z Cause 3: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-material-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1569487Z Required by:
+2026-12-30T10:30:19.1569748Z     project ':app'
+2026-12-30T10:30:19.1570043Z     project ':app' > project ':ui-md3'
+2026-12-30T10:30:19.1570405Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1570764Z     project ':app' > project ':ui-core'
+2026-12-30T10:30:19.1571650Z Cause 4: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1572525Z Required by:
+2026-12-30T10:30:19.1572782Z     project ':app'
+2026-12-30T10:30:19.1573075Z     project ':app' > project ':ui-core'
+2026-12-30T10:30:19.1573948Z Cause 5: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1574799Z Required by:
+2026-12-30T10:30:19.1575051Z     project ':app'
+2026-12-30T10:30:19.1575536Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1576431Z Cause 6: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1577316Z Required by:
+2026-12-30T10:30:19.1577552Z     project ':app'
+2026-12-30T10:30:19.1577826Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1578934Z Cause 7: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1579812Z Required by:
+2026-12-30T10:30:19.1580059Z     project ':app'
+2026-12-30T10:30:19.1580885Z Cause 8: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-b316aa37-SNAPSHOT.
+2026-12-30T10:30:19.1581807Z Required by:
+2026-12-30T10:30:19.1582085Z     project ':app' > project ':ui-miuix'
+2026-12-30T10:30:19.1582305Z 
+2026-12-30T10:30:19.1582325Z 
+2026-12-30T10:30:19.1582443Z BUILD FAILED in 2m 7s
+2026-12-30T10:30:19.4617943Z ##[error]Process completed with exit code 1.

@@ -4,7 +4,6 @@ package com.rosan.installer.xposed.core
 
 import com.rosan.installer.xposed.XposedConstants
 import com.rosan.installer.xposed.prefs.PrefsProvider
-import com.rosan.installer.xposed.util.initXposed
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface

@@ -3,7 +3,8 @@
 package com.rosan.installer.xposed.ui
 
 import android.os.Bundle
-import androidx.activity.ComponentActivityimport androidx.activity.compose.BackHandler
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement

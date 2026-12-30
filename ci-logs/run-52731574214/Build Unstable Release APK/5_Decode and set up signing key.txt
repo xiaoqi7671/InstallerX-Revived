@@ -1,0 +1,28 @@
+﻿2026-12-30T10:32:36.6027723Z ##[group]Run if [ -z "${SIGNING_STORE_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_STORE_BASE64:-}" ] || [ -z "${SIGNING_KEY_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_ALIAS:-}" ]; then
+2026-12-30T10:32:36.6028798Z [36;1mif [ -z "${SIGNING_STORE_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_STORE_BASE64:-}" ] || [ -z "${SIGNING_KEY_PASSWORD:-}" ] || [ -z "${SIGNING_KEY_ALIAS:-}" ]; then[0m
+2026-12-30T10:32:36.6029590Z [36;1m  echo "No signing secrets configured; Gradle will fall back to the debug keystore."[0m
+2026-12-30T10:32:36.6030009Z [36;1m  exit 0[0m
+2026-12-30T10:32:36.6030204Z [36;1mfi[0m
+2026-12-30T10:32:36.6030409Z [36;1mmkdir -p keystore[0m
+2026-12-30T10:32:36.6030787Z [36;1mecho "${SIGNING_KEY_STORE_BASE64}" | base64 --decode > keystore/carlyu.jks[0m
+2026-12-30T10:32:36.6031282Z [36;1mecho "storeFile=keystore/carlyu.jks" > keystore.properties[0m
+2026-12-30T10:32:36.6031721Z [36;1mecho "keyAlias=${SIGNING_KEY_ALIAS}" >> keystore.properties[0m
+2026-12-30T10:32:36.6032194Z [36;1mecho "keyPassword=${SIGNING_KEY_PASSWORD}" >> keystore.properties[0m
+2026-12-30T10:32:36.6032723Z [36;1mecho "storePassword=${SIGNING_STORE_PASSWORD}" >> keystore.properties[0m
+2026-12-30T10:32:36.6074328Z shell: /usr/bin/bash -e {0}
+2026-12-30T10:32:36.6074601Z env:
+2026-12-30T10:32:36.6074876Z   JAVA_HOME: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6075301Z   JAVA_HOME_25_X64: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:32:36.6075648Z   MAVEN_ARGS: -ntp
+2026-12-30T10:32:36.6076214Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-30T10:32:36.6076530Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-30T10:32:36.6076812Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-30T10:32:36.6077243Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-30T10:32:36.6077709Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-30T10:32:36.6078020Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-30T10:32:36.6078287Z   SIGNING_KEY_STORE_BASE64: 
+2026-12-30T10:32:36.6078534Z   SIGNING_STORE_PASSWORD: 
+2026-12-30T10:32:36.6078758Z   SIGNING_KEY_ALIAS: 
+2026-12-30T10:32:36.6078976Z   SIGNING_KEY_PASSWORD: 
+2026-12-30T10:32:36.6079190Z ##[endgroup]
+2026-12-30T10:32:36.6156822Z No signing secrets configured; Gradle will fall back to the debug keystore.

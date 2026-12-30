@@ -1,0 +1,39 @@
+﻿2026-12-30T10:28:05.8053565Z ##[group]Run actions/setup-java@v6.3.0
+2026-12-30T10:28:05.8053807Z with:
+2026-12-30T10:28:05.8053971Z   distribution: zulu
+2026-12-30T10:28:05.8054151Z   java-version: 25
+2026-12-30T10:28:05.8054319Z   java-package: jdk
+2026-12-30T10:28:05.8054491Z   check-latest: false
+2026-12-30T10:28:05.8054818Z   force-download: false
+2026-12-30T10:28:05.8055004Z   set-default: true
+2026-12-30T10:28:05.8055167Z   server-id: github
+2026-12-30T10:28:05.8055354Z   mvn-repositories-include-central: true
+2026-12-30T10:28:05.8055607Z   mvn-repositories-prioritize-central: true
+2026-12-30T10:28:05.8055847Z   overwrite-settings: true
+2026-12-30T10:28:05.8056042Z   cache-read-only: false
+2026-12-30T10:28:05.8056225Z   job-status: success
+2026-12-30T10:28:05.8058284Z   token: ***
+2026-12-30T10:28:05.8058463Z   show-download-progress: false
+2026-12-30T10:28:05.8058929Z   problem-matcher: false
+2026-12-30T10:28:05.8059124Z ##[endgroup]
+2026-12-30T10:28:05.8655171Z ##[group]Installed distributions
+2026-12-30T10:28:05.8695203Z Trying to resolve the latest version from remote
+2026-12-30T10:28:06.0365768Z Resolved latest version as 25.0.5+1.2
+2026-12-30T10:28:06.0366253Z Trying to download...
+2026-12-30T10:28:06.0366710Z Downloading Java 25.0.5+1.2 (Zulu) from https://cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-linux_x64.tar.gz ...
+2026-12-30T10:28:09.3835414Z Extracting Java archive...
+2026-12-30T10:28:09.3951914Z [command]/usr/bin/tar --use-compress-program /usr/bin/pigz -d -x --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/1cfb0b98-bf8a-4703-b3d2-6b957dd7e92d -f /home/runner/work/_temp/266e6953-8138-4e00-b154-a3da74aff355
+2026-12-30T10:28:10.6401993Z Java 25.0.5+1.2 was downloaded
+2026-12-30T10:28:10.6402333Z Setting Java 25.0.5+1.2 as the default
+2026-12-30T10:28:10.6406749Z 
+2026-12-30T10:28:10.6406917Z Java configuration:
+2026-12-30T10:28:10.6407223Z   Distribution: zulu
+2026-12-30T10:28:10.6407467Z   Version: 25.0.5+1.2
+2026-12-30T10:28:10.6407777Z   Path: /opt/hostedtoolcache/Java_Zulu_jdk/25.0.5-1.2/x64
+2026-12-30T10:28:10.6408025Z 
+2026-12-30T10:28:10.6408426Z ##[endgroup]
+2026-12-30T10:28:10.6450622Z Creating settings.xml with server-id: github
+2026-12-30T10:28:10.6451723Z Creating toolchains.xml for JDK version 25 from zulu
+2026-12-30T10:28:10.6459242Z Writing to /home/runner/.m2/settings.xml
+2026-12-30T10:28:10.6459679Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-30T10:28:10.6470273Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
