@@ -5,9 +5,9 @@
 package com.rosan.installer.ui.family.md3.settings.home.installer
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.SystemClock
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -64,7 +66,6 @@ import com.rosan.installer.ui.md3.widgets.setting.BlockingLoadingIndicator
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.md3.widgets.setting.SwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
-import com.rosan.installer.xposed.ui.XposedSettingsActivity
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -224,15 +225,13 @@ fun DefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = koinVi
                 }
 
                 item {
+                    val uriHandler = LocalUriHandler.current
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 6.dp),
                         shape = MaterialTheme.shapes.large,
                         color = Color.Transparent,
-                        onClick = {
-                            context.startActivity(Intent(context, XposedSettingsActivity::class.java))
-                        },
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -244,15 +243,19 @@ fun DefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = koinVi
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = stringResource(R.string.xposed_settings_entry_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.xposed_settings_entry_desc),
+                                text = stringResource(R.string.home_label_lsp_link),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = stringResource(R.string.home_lsp_inxlocker_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                textDecoration = TextDecoration.Underline,
+                                modifier = Modifier.clickable {
+                                    uriHandler.openUri("https://github.com/Chimioo/InxLocker")
+                                },
                             )
                         }
                     }
