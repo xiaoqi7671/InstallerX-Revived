@@ -54,7 +54,6 @@ object IntentRedirector {
 
     fun redirect(intent: Intent, tag: String = TAG) {
         try {
-            IntentSnapshot.capture(intent)
             applyRedirection(intent)
             logRedirection(intent, tag)
         } catch (e: Exception) {
@@ -118,7 +117,6 @@ object IntentRedirector {
         XposedLog.i(tag, "- Target package: ${current.`package` ?: "<system default>"}")
         XposedLog.i(tag, "- Target component: ${current.component ?: "<none>"}")
         XposedLog.i(tag, "- Intent action: ${current.action}")
-        XposedLog.i(tag, "- Intent extras: ${IntentAnalyzer.formatExtras(current)}")
         if (current.action == ACTION_DELETE || current.action == ACTION_UNINSTALL_PACKAGE) {
             XposedLog.i(tag, "- Intercept uninstall intent, redirecting to specified installer")
         }

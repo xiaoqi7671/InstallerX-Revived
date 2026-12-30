@@ -20,17 +20,18 @@ object IntentAnalyzer {
     }
 
     fun analyze(intent: Intent): Result = runCatching {
-        val original = IntentSnapshot.capture(intent)
-
-        XposedLog.d(TAG, "Intent action: ${original.action}")
-        XposedLog.d(TAG, "Intent component: ${original.component}")
-        XposedLog.d(TAG, "package: ${original.packageName}")
-        XposedLog.d(TAG, "Intent type: ${intent.type}")
-        XposedLog.d(TAG, "Intent data: ${intent.data}")
-        XposedLog.d(TAG, "Intent clipData: ${intent.clipData}")
-        XposedLog.d(TAG, "Intent extras: ${formatExtras(intent)}")
-
+        // Filter by action before touching any other Intent fields. This runs for every Activity
+        // launch in system_server, so parsing/logging arbitrary intents is both wasteful and a
+        // privacy risk.
         if (intent.action !in allowedActions) return Result.ShouldNotRedirect
+
+        if (PrefsProvider.isDebugLogEnabled()) {
+            val original = IntentSnapshot.capture(intent)
+            XposedLog.d(TAG, "Intent action: ${original.action}")
+            XposedLog.d(TAG, "Intent component: ${original.component}")
+            XposedLog.d(TAG, "package: ${original.packageName}")
+            XposedLog.d(TAG, "Intent type: ${intent.type}")
+        }
 
         val forcedComponentPackages = PrefsProvider
             .getStringSet(PrefsProvider.KEY_FORCED_INSTALLER_COMPONENTS)
@@ -68,18 +69,6 @@ object IntentAnalyzer {
         } ?: Result.ShouldNotRedirect
     }.getOrElse {
         Result.ShouldNotRedirect
-    }
-
-    fun formatExtras(intent: Intent): String {
-        return intent.extras?.let { bundle ->
-            if (bundle.isEmpty) {
-                "{}"
-            } else {
-                bundle.keySet().joinToString(", ", "{", "}") { key ->
-                    "$key=${bundle.get(key)}"
-                }
-            }
-        } ?: "null"
     }
 
     private fun hasValidAction(intent: Intent): Boolean {

@@ -66,7 +66,7 @@ object PrefsProvider {
 
     fun isModuleActive(): Boolean = moduleActive
 
-    fun isDebugLogEnabled(): Boolean = getBoolean(KEY_ENABLE_DEBUG_LOG, true)
+    fun isDebugLogEnabled(): Boolean = getBoolean(KEY_ENABLE_DEBUG_LOG, false)
 
     fun init(hookPrefs: SharedPreferences) {
         prefs?.unregisterOnSharedPreferenceChangeListener(changeListener)

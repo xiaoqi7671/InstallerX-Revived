@@ -107,7 +107,7 @@ fun InxLockerSettingsContent() {
             ?.takeIf { it.isNotBlank() }
     }
     val debugLogEnabled = remember(revision) {
-        PrefsProvider.getBoolean(PrefsProvider.KEY_ENABLE_DEBUG_LOG, true)
+        PrefsProvider.getBoolean(PrefsProvider.KEY_ENABLE_DEBUG_LOG, false)
     }
     val interceptUninstallEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_INTERCEPT_UNINSTALL, false)

@@ -88,14 +88,14 @@ internal object ComponentResolver {
         if (!isHijackingResolver(resolved)) {
             XposedLog.i(
                 TAG,
-                "System resolved $probe to $resolvedPackage/${resolved.activityInfo?.name}, keep package-only behavior",
+                "System resolved action=${probe.action} type=${probe.type} to $resolvedPackage/${resolved.activityInfo?.name}, keep package-only behavior",
             )
             return null
         }
 
         XposedLog.i(
             TAG,
-            "System resolved $probe to ${resolved.activityInfo?.let { "${it.packageName}/${it.name}" }}, " +
+            "System resolved action=${probe.action} type=${probe.type} to ${resolved.activityInfo?.let { "${it.packageName}/${it.name}" }}, " +
                 "falling back to explicit component for $targetPackage",
         )
 
@@ -109,7 +109,7 @@ internal object ComponentResolver {
             }
 
         if (candidates.isEmpty()) {
-            XposedLog.i(TAG, "No exported activity in $targetPackage for $probe")
+            XposedLog.i(TAG, "No exported activity in $targetPackage for action=${probe.action} type=${probe.type}")
             return null
         }
 

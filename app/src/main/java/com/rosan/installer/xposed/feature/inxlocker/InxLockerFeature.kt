@@ -284,8 +284,13 @@ class InxLockerFeature : XposedFeature {
         source: String,
         onRedirect: (() -> Unit)? = null,
     ) {
-        XposedLog.i(TAG, "$source: Processing intent $intent")
         if (intent == null) return
+        if (PrefsProvider.isDebugLogEnabled()) {
+            XposedLog.d(
+                TAG,
+                "$source: Processing intent action=${intent.action}, component=${intent.component}, package=${intent.`package`}",
+            )
+        }
         when (IntentAnalyzer.analyze(intent)) {
             is IntentAnalyzer.Result.ShouldRedirect -> {
                 IntentRedirector.redirect(intent, TAG)

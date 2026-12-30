@@ -16,7 +16,7 @@ private fun isDebugEnabled(): Boolean {
     return try {
         com.rosan.installer.xposed.prefs.PrefsProvider.isDebugLogEnabled()
     } catch (_: Throwable) {
-        true
+        false
     }
 }
 
