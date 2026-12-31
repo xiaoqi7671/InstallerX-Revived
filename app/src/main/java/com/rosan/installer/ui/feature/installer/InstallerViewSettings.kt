@@ -28,4 +28,5 @@ data class InstallerViewSettings(
     val labTapIconToShare: Boolean = false,
     val labShowFilePath: Boolean = false,
     val labShowInstallInitiator: Boolean = false,
+    val labQueueMultiSelect: Boolean = true,
 )

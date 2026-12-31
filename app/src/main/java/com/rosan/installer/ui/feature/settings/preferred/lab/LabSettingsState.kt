@@ -13,6 +13,7 @@ data class LabSettingsState(
     val labShizukuNonAdbInstall: Boolean = false,
     val labEnableAbiOverride: Boolean = false,
     val labTryDifferentArchitecture: Boolean = false,
+    val labQueueMultiSelect: Boolean = true,
     val tryMultipleAuthorizersOnInstall: Boolean = false,
     val smartAuthorizerCandidates: List<SmartAuthorizerCandidate> = emptyList(),
 )

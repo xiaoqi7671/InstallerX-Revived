@@ -280,6 +280,23 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                         }
                     }
                 }
+                item { SmallTitle(stringResource(R.string.lab_queue)) }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 12.dp),
+                    ) {
+                        MiuixSwitchWidget(
+                            title = stringResource(R.string.lab_queue_multi_select),
+                            description = stringResource(R.string.lab_queue_multi_select_desc),
+                            checked = uiState.labQueueMultiSelect,
+                            onCheckedChange = {
+                                viewModel.dispatch(LabSettingsAction.LabChangeQueueMultiSelect(it))
+                            },
+                        )
+                    }
+                }
                 item { SmallTitle(stringResource(R.string.lab_compatibility)) }
                 item {
                     Card(

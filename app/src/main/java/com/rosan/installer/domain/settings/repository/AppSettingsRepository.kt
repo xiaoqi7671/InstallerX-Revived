@@ -93,6 +93,7 @@ enum class BooleanSetting {
     LabShizukuNonAdbInstall,
     LabEnableAbiOverride,
     LabTryDifferentArchitecture,
+    LabQueueMultiSelect,
     ShowArchitectureInfo,
     ScanBundleArchitectures,
     DetectXposedModule,

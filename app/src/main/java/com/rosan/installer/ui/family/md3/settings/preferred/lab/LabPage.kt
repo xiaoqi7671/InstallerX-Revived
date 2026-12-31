@@ -250,6 +250,23 @@ fun LabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewModel())
             }
             item {
                 SegmentedColumn(
+                    title = stringResource(R.string.lab_queue),
+                ) {
+                    item {
+                        SwitchWidget(
+                            icon = AppIcons.Active,
+                            title = stringResource(R.string.lab_queue_multi_select),
+                            description = stringResource(R.string.lab_queue_multi_select_desc),
+                            checked = uiState.labQueueMultiSelect,
+                            onCheckedChange = {
+                                viewModel.dispatch(LabSettingsAction.LabChangeQueueMultiSelect(it))
+                            },
+                        )
+                    }
+                }
+            }
+            item {
+                SegmentedColumn(
                     title = stringResource(R.string.lab_compatibility),
                 ) {
                     item {

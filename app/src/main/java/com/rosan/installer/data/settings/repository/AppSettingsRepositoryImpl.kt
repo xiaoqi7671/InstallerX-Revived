@@ -158,6 +158,7 @@ class AppSettingsRepositoryImpl(
             labShizukuNonAdbInstall = prefs[AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL] ?: false,
             labEnableAbiOverride = prefs[AppDataStore.LAB_ENABLE_ABI_OVERRIDE] ?: false,
             labTryDifferentArchitecture = prefs[AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE] ?: false,
+            labQueueMultiSelect = prefs[AppDataStore.LAB_QUEUE_MULTI_SELECT] ?: true,
             enableFileLogging = prefs[AppDataStore.ENABLE_FILE_LOGGING] ?: true,
             // UI State
             themeMode = ThemeMode.fromValueOrDefault(prefs[AppDataStore.THEME_MODE] ?: ThemeMode.SYSTEM.name),
@@ -363,6 +364,8 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.LabEnableAbiOverride -> AppDataStore.LAB_ENABLE_ABI_OVERRIDE
 
         BooleanSetting.LabTryDifferentArchitecture -> AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE
+
+        BooleanSetting.LabQueueMultiSelect -> AppDataStore.LAB_QUEUE_MULTI_SELECT
 
         BooleanSetting.ShowArchitectureInfo -> AppDataStore.SHOW_ARCHITECTURE_INFO
 

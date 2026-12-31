@@ -629,6 +629,7 @@ class InstallerSelectionTest {
             labShizukuNonAdbInstall = false,
             labEnableAbiOverride = false,
             labTryDifferentArchitecture = false,
+            labQueueMultiSelect = true,
             enableFileLogging = false,
             themeMode = com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode.entries.first(),
             useAmoled = false,

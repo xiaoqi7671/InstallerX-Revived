@@ -26,6 +26,7 @@ class LabSettingsViewModel(appSettingsRepo: AppSettingsRepository, private val u
             labShizukuNonAdbInstall = prefs.labShizukuNonAdbInstall,
             labEnableAbiOverride = prefs.labEnableAbiOverride,
             labTryDifferentArchitecture = prefs.labTryDifferentArchitecture,
+            labQueueMultiSelect = prefs.labQueueMultiSelect,
             tryMultipleAuthorizersOnInstall = prefs.tryMultipleAuthorizersOnInstall,
             smartAuthorizerCandidates = prefs.smartAuthorizerCandidates,
         )
@@ -79,6 +80,13 @@ class LabSettingsViewModel(appSettingsRepo: AppSettingsRepository, private val u
             is LabSettingsAction.LabChangeTryDifferentArchitecture -> viewModelScope.launch {
                 updateSetting(
                     BooleanSetting.LabTryDifferentArchitecture,
+                    action.enable,
+                )
+            }
+
+            is LabSettingsAction.LabChangeQueueMultiSelect -> viewModelScope.launch {
+                updateSetting(
+                    BooleanSetting.LabQueueMultiSelect,
                     action.enable,
                 )
             }

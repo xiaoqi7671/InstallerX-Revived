@@ -83,6 +83,7 @@ data class AppPreferences(
     val labShizukuNonAdbInstall: Boolean,
     val labEnableAbiOverride: Boolean,
     val labTryDifferentArchitecture: Boolean,
+    val labQueueMultiSelect: Boolean,
     val enableFileLogging: Boolean,
     // Theme Settings
     val themeMode: ThemeMode,

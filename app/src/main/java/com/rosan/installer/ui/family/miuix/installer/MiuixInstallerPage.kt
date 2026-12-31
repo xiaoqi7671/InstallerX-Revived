@@ -79,8 +79,6 @@ import com.rosan.installer.ui.theme.miuixSheetColorDark
 import com.rosan.installer.ui.theme.miuixSheetColorLight
 import com.rosan.installer.ui.util.WindowBlurEffect
 import com.rosan.installer.ui.util.getSupportTitle
-import com.rosan.installer.xposed.prefs.PrefsProvider
-import com.rosan.installer.xposed.ui.rememberXposedPrefsRevision
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.Icon
@@ -233,10 +231,7 @@ fun MiuixInstallerPage(
     }
 
     val queueHost = LocalForegroundQueue.current
-    val prefsRevision = rememberXposedPrefsRevision()
-    val queueMultiSelectEnabled = remember(prefsRevision) {
-        PrefsProvider.getBoolean(PrefsProvider.KEY_QUEUE_MULTI_SELECT, true)
-    }
+    val queueMultiSelectEnabled = settings.labQueueMultiSelect
     val queueEligible = queueMultiSelectEnabled &&
         queueHost?.let { host ->
             !host.state.batchRunning && host.state.requests.size > 1

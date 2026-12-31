@@ -20,6 +20,8 @@ sealed interface LabSettingsAction {
 
     data class LabChangeTryDifferentArchitecture(val enable: Boolean) : LabSettingsAction
 
+    data class LabChangeQueueMultiSelect(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeTryMultipleAuthorizersOnInstall(val enable: Boolean) : LabSettingsAction
 
     data class LabChangeSmartAuthorizerCandidates(val candidates: List<SmartAuthorizerCandidate>) : LabSettingsAction

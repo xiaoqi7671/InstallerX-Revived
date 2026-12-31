@@ -989,6 +989,9 @@
     <string name="lab_update_github_proxy_7ed">7ED Proxy</string>
     <string name="lab_update_github_proxy_custom">Custom GHProxy</string>
     <string name="lab_update_github_proxy_url">Custom URL</string>
+    <string name="lab_queue">Queue</string>
+    <string name="lab_queue_multi_select">Batch install/uninstall multi-select</string>
+    <string name="lab_queue_multi_select_desc">Show the floating multi-select and batch actions when multiple install or uninstall requests are queued</string>
     <string name="lab_compatibility">Compatibility</string>
     <string name="lab_enable_abi_override">Try translation</string>
     <string name="lab_enable_abi_override_desc">Try installing native libraries within the same architecture family. Requires system support</string>

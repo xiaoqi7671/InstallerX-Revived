@@ -198,6 +198,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("lab_enable_abi_override"), PreferenceValueType.BOOLEAN)
         val LAB_TRY_DIFFERENT_ARCHITECTURE =
             register(booleanPreferencesKey("lab_try_different_architecture"), PreferenceValueType.BOOLEAN)
+        val LAB_QUEUE_MULTI_SELECT =
+            register(booleanPreferencesKey("lab_queue_multi_select"), PreferenceValueType.BOOLEAN)
 
         // Network
         val ALLOW_INTERNET_ACCESS = register(booleanPreferencesKey("allow_internet_access"), PreferenceValueType.BOOLEAN)
