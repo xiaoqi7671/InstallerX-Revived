@@ -118,6 +118,12 @@ fun InxLockerSettingsContent() {
     val bypassColorOsAdbInterceptEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_COLOROS_ADB_INTERCEPT, false)
     }
+    val forceRedirectEnabled = remember(revision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_FORCE_REDIRECT, false)
+    }
+    val bypassOemJumpConfirmEnabled = remember(revision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, false)
+    }
 
     var showInstallerDialog by remember { mutableStateOf(false) }
     var showUninstallerDialog by remember { mutableStateOf(false) }
@@ -286,6 +292,53 @@ fun InxLockerSettingsContent() {
                                 PrefsProvider.KEY_BYPASS_COLOROS_ADB_INTERCEPT,
                                 newState,
                             )
+                        },
+                    ),
+                    showDivider = false,
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.inxlocker_experimental_title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = Dimensions.SpaceXS),
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(),
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column {
+                SettingsSwitchRow(
+                    item = SwitchItem(
+                        icon = Icons.Default.Build,
+                        title = stringResource(R.string.inxlocker_force_redirect_title),
+                        subtitle = stringResource(R.string.inxlocker_force_redirect_desc),
+                        isChecked = forceRedirectEnabled,
+                        onCheckedChange = { newState ->
+                            PrefsProvider.putBoolean(PrefsProvider.KEY_FORCE_REDIRECT, newState)
+                        },
+                    ),
+                    showDivider = true,
+                )
+
+                SettingsSwitchRow(
+                    item = SwitchItem(
+                        icon = Icons.Default.Warning,
+                        title = stringResource(R.string.inxlocker_bypass_oem_jump_confirm_title),
+                        subtitle = stringResource(R.string.inxlocker_bypass_oem_jump_confirm_desc),
+                        isChecked = bypassOemJumpConfirmEnabled,
+                        onCheckedChange = { newState ->
+                            PrefsProvider.putBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, newState)
                         },
                     ),
                     showDivider = false,

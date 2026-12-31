@@ -52,6 +52,27 @@ object IntentRedirector {
     private const val ACTION_UNINSTALL_PACKAGE = Intent.ACTION_UNINSTALL_PACKAGE
     private const val ACTION_DELETE = Intent.ACTION_DELETE
 
+    /** Selected installer/uninstaller package this Intent would currently be redirected to. */
+    fun selectedTargetPackageFor(intent: Intent): String? = getTargetPackageForIntent(intent)
+
+    /** True when the Intent explicitly targets the given package via component or package name. */
+    fun isIntentTargetingPackage(intent: Intent, targetPackage: String?): Boolean {
+        if (targetPackage.isNullOrBlank()) return false
+        return intent.component?.packageName == targetPackage || intent.`package` == targetPackage
+    }
+
+    /**
+     * True when this is a supported install/uninstall Intent already targeting the selected
+     * installer/uninstaller package and that package is installed.
+     */
+    fun isSelectedInstallerRequest(intent: Intent, targetPackage: String?): Boolean {
+        if (targetPackage.isNullOrBlank()) return false
+        val expected = getTargetPackageForIntent(intent) ?: return false
+        if (expected != targetPackage) return false
+        if (!ComponentResolver.isPackageInstalled(expected)) return false
+        return isIntentTargetingPackage(intent, expected)
+    }
+
     fun redirect(intent: Intent, tag: String = TAG, forResult: Boolean = false) {
         try {
             applyRedirection(intent, forResult)

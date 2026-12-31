@@ -5,6 +5,7 @@ package com.rosan.installer.xposed.feature.inxlocker
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Build
 import com.rosan.installer.xposed.core.XposedFeature
 import com.rosan.installer.xposed.core.XposedFeatureContext
@@ -38,6 +39,8 @@ class InxLockerFeature : XposedFeature {
     ): List<XposedHookSpec> {
         val hooks = mutableListOf<XposedHookSpec>()
         hooks += activityStarterHooks(classLoader)
+        hooks += miuiJumpConfirmHooks(classLoader)
+        hooks += colorOsJumpConfirmHooks(classLoader)
         hooks += colorOsHooks(classLoader)
         return hooks
     }
@@ -106,28 +109,34 @@ class InxLockerFeature : XposedFeature {
                 val method = targetClass.getDeclaredMethod("execute")
                 listOf(
                     hookSpec("starter_execute", method) { chain ->
+                        OemJumpConfirmBypass.beginRequestScope()
                         try {
-                            PrefsProvider.markSystemServerHookActiveIfNeeded()
-                            val thisObj = chain.thisObject
-                            val requestObject = thisObj?.let {
-                                findField(it.javaClass, "mRequest")?.get(it)
-                            }
-                            val intent = requestObject?.let { request ->
-                                findField(request.javaClass, "intent")?.get(request) as? Intent
-                            }
-                            handleIntentIfNeeded(
-                                intent,
-                                "ActivityStarter.execute",
-                                forResult = isRequestForResult(requestObject),
-                            ) {
-                                if (requestObject != null && intent != null) {
-                                    findField(requestObject.javaClass, "intent")?.set(requestObject, intent)
+                            try {
+                                PrefsProvider.markSystemServerHookActiveIfNeeded()
+                                val thisObj = chain.thisObject
+                                val requestObject = thisObj?.let {
+                                    findField(it.javaClass, "mRequest")?.get(it)
                                 }
+                                val intent = requestObject?.let { request ->
+                                    findField(request.javaClass, "intent")?.get(request) as? Intent
+                                }
+                                handleIntentIfNeeded(
+                                    intent,
+                                    "ActivityStarter.execute",
+                                    forResult = isRequestForResult(requestObject),
+                                ) {
+                                    if (requestObject != null && intent != null) {
+                                        findField(requestObject.javaClass, "intent")?.set(requestObject, intent)
+                                    }
+                                }
+                                OemJumpConfirmBypass.markIfInstallerRequest(intent)
+                            } catch (e: Exception) {
+                                XposedLog.e(TAG, "ActivityStarter.execute hook error: ${e.message}", e)
                             }
-                        } catch (e: Exception) {
-                            XposedLog.e(TAG, "ActivityStarter.execute hook error: ${e.message}", e)
+                            chain.proceed()
+                        } finally {
+                            OemJumpConfirmBypass.endRequestScope()
                         }
-                        chain.proceed()
                     },
                 )
             }.getOrDefault(emptyList())
@@ -137,28 +146,135 @@ class InxLockerFeature : XposedFeature {
                     ?: return@runCatching emptyList()
                 listOf(
                     hookSpec("starter_may_wait", method) { chain ->
+                        OemJumpConfirmBypass.beginRequestScope()
                         try {
-                            PrefsProvider.markSystemServerHookActiveIfNeeded()
-                            val args = chain.args
-                            val idx = args.indexOfFirst { it is Intent }
-                            if (idx != -1) {
-                                handleIntentIfNeeded(
-                                    args[idx] as Intent,
-                                    "ActivityStarter.startActivityMayWait",
+                            try {
+                                PrefsProvider.markSystemServerHookActiveIfNeeded()
+                                val args = chain.args
+                                val idx = args.indexOfFirst { it is Intent }
+                                if (idx != -1) {
+                                    val intent = args[idx] as Intent
+                                    handleIntentIfNeeded(
+                                        intent,
+                                        "ActivityStarter.startActivityMayWait",
+                                    )
+                                    OemJumpConfirmBypass.markIfInstallerRequest(intent)
+                                }
+                            } catch (e: Exception) {
+                                XposedLog.e(
+                                    TAG,
+                                    "ActivityStarter.startActivityMayWait hook error: ${e.message}",
+                                    e,
                                 )
                             }
-                        } catch (e: Exception) {
-                            XposedLog.e(
-                                TAG,
-                                "ActivityStarter.startActivityMayWait hook error: ${e.message}",
-                                e,
-                            )
+                            chain.proceed()
+                        } finally {
+                            OemJumpConfirmBypass.endRequestScope()
                         }
-                        chain.proceed()
                     },
                 )
             }.getOrDefault(emptyList())
         }
+    }
+
+    /**
+     * MIUI/HyperOS: SecurityManagerService$LocalService.checkAllowStartActivity is called in
+     * system_server for "allow app A to open app B" checks. We return true only when the current
+     * ActivityStarter launch is one of our redirected install/uninstall requests targeting the
+     * selected installer; otherwise the original check runs unchanged.
+     */
+    @SuppressLint("PrivateApi")
+    private fun miuiJumpConfirmHooks(classLoader: ClassLoader): List<XposedHookSpec> {
+        val targetClass = try {
+            classLoader.loadClass("com.miui.server.SecurityManagerService\$LocalService")
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val methods = targetClass.declaredMethods.filter { method ->
+            method.name == "checkAllowStartActivity" &&
+                method.returnType == Boolean::class.javaPrimitiveType &&
+                method.parameterCount >= 2
+        }
+        if (methods.isEmpty()) return emptyList()
+        XposedLog.i(TAG, "MIUI/HyperOS jump confirm class found, hooks=${methods.size}")
+
+        val hooks = mutableListOf<XposedHookSpec>()
+        for (method in methods) {
+            runCatching {
+                val signatureId = Integer.toHexString(method.toGenericString().hashCode())
+                hooks += hookSpec("miui_jump_confirm_$signatureId", method) { chain ->
+                    val bypass = runCatching {
+                        if (!OemJumpConfirmBypass.isEnabled()) return@runCatching false
+                        val args = chain.args
+                        val intent = args.filterIsInstance<Intent>().firstOrNull()
+                        val targetPackage = OemJumpConfirmBypass.extractMiuiTargetPackage(args)
+                        OemJumpConfirmBypass.shouldBypassMiui(intent, targetPackage)
+                    }.getOrElse {
+                        XposedLog.w(TAG, "MIUI jump confirm hook error", it)
+                        false
+                    }
+                    if (bypass) {
+                        XposedLog.i(TAG, "Bypassed MIUI/HyperOS app-start confirmation for selected installer")
+                        true
+                    } else {
+                        chain.proceed()
+                    }
+                }
+            }.onFailure {
+                XposedLog.w(TAG, "Hook MIUI ${method.name} failed", it)
+            }
+        }
+        return hooks
+    }
+
+    /**
+     * ColorOS/OxygenOS: OplusAppStartConfirmManager#checkStartActivityForConfirm returns a Pair
+     * where a non-null first value means the confirmation dialog is needed, and
+     * Pair(null, true) means the start is rejected. We only turn a confirmation-needed result
+     * into null (allow) for our selected-installer install/uninstall requests. Direct denial and
+     * all unrelated requests keep the framework result untouched.
+     */
+    @SuppressLint("PrivateApi")
+    private fun colorOsJumpConfirmHooks(classLoader: ClassLoader): List<XposedHookSpec> {
+        val targetClass = try {
+            classLoader.loadClass("com.android.server.wm.OplusAppStartConfirmManager")
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val method = targetClass.declaredMethods.firstOrNull { method ->
+            method.name == "checkStartActivityForConfirm" &&
+                method.parameterCount == 9 &&
+                android.util.Pair::class.java.isAssignableFrom(method.returnType)
+        } ?: return emptyList()
+        XposedLog.i(TAG, "ColorOS app-start confirm class found, adding bypass hook")
+
+        return listOf(
+            hookSpec("coloros_app_start_confirm", method) { chain ->
+                val original = chain.proceed()
+                val bypass = runCatching {
+                    if (!OemJumpConfirmBypass.isEnabled()) return@runCatching false
+                    if (original !is android.util.Pair<*, *>) return@runCatching false
+                    if (original.first == null || original.second == true) return@runCatching false
+                    val args = chain.args
+                    val activityInfo = args.getOrNull(1) as? ActivityInfo
+                    val intent = args.getOrNull(2) as? Intent
+                    val targetPackage = activityInfo?.packageName?.takeIf { it.isNotBlank() }
+                        ?: activityInfo?.applicationInfo?.packageName?.takeIf { it.isNotBlank() }
+                        ?: intent?.component?.packageName?.takeIf { it.isNotBlank() }
+                        ?: intent?.`package`?.takeIf { it.isNotBlank() }
+                    OemJumpConfirmBypass.shouldBypassColorOs(intent, targetPackage)
+                }.getOrElse {
+                    XposedLog.w(TAG, "ColorOS jump confirm hook error", it)
+                    false
+                }
+                if (bypass) {
+                    XposedLog.i(TAG, "Bypassed ColorOS app-start confirmation for selected installer")
+                    null
+                } else {
+                    original
+                }
+            },
+        )
     }
 
     @SuppressLint("PrivateApi")

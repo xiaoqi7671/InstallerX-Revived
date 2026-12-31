@@ -38,4 +38,9 @@
     <string name="inxlocker_module_description">拦截应用安装/卸载请求并交给 InstallerX 处理</string>
     <string name="inxlocker_bypass_coloros_adb_intercept_title">绕过 ColorOS ADB 拦截</string>
     <string name="inxlocker_bypass_coloros_adb_intercept_desc">绕过 Oplus/ColorOS 将 adb install 重定向到默认安装器</string>
+    <string name="inxlocker_experimental_title">实验性功能</string>
+    <string name="inxlocker_force_redirect_title">强制重定向（实验性）</string>
+    <string name="inxlocker_force_redirect_desc">即使请求显式指定了其他安装器组件，也重定向到已选安装器；可能影响系统会话确认或 OEM 安装流程</string>
+    <string name="inxlocker_bypass_oem_jump_confirm_title">跳过厂商跳转确认（实验性）</string>
+    <string name="inxlocker_bypass_oem_jump_confirm_desc">仅对重定向到已选安装器的安装/卸载请求跳过“是否允许打开”弹窗，不影响其他应用跳转</string>
 </resources>

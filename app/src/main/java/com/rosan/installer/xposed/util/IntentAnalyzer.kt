@@ -42,11 +42,12 @@ object IntentAnalyzer {
                 it.substringBefore('/', missingDelimiterValue = "").takeIf { pkg -> pkg.isNotBlank() }
             }
             .toSet()
+        val forceRedirect = PrefsProvider.getBoolean(PrefsProvider.KEY_FORCE_REDIRECT, false)
 
         intent.takeIf {
             mimeTypeFromIntent(it) || hasValidAction(it) || mimeTypeFromCIntentData(it)
         }?.takeIf {
-            !hasSpecificComponent(it) || (it.component?.packageName in forcedComponentPackages)
+            !hasSpecificComponent(it) || forceRedirect || (it.component?.packageName in forcedComponentPackages)
         }?.run {
             when (action) {
                 Intent.ACTION_DELETE,
@@ -73,6 +74,18 @@ object IntentAnalyzer {
     }.getOrElse {
         Result.ShouldNotRedirect
     }
+
+    /**
+     * Whether this Intent is a recognized install/uninstall request (before action normalization).
+     * Used by vendor jump-confirmation bypass to avoid touching unrelated Activity launches.
+     */
+    fun isInstallOrUninstallRequest(intent: Intent): Boolean = runCatching {
+        if (intent.action !in allowedActions) return@runCatching false
+        if (intent.action == Intent.ACTION_DELETE && intent.data?.scheme != "package") {
+            return@runCatching false
+        }
+        mimeTypeFromIntent(intent) || hasValidAction(intent) || mimeTypeFromCIntentData(intent)
+    }.getOrDefault(false)
 
     private fun hasValidAction(intent: Intent): Boolean = when (intent.action) {
         Intent.ACTION_INSTALL_PACKAGE,

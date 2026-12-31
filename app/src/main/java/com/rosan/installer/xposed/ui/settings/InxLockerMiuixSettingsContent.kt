@@ -97,6 +97,12 @@ fun InxLockerMiuixSettingsContent() {
     val bypassColorOsAdbInterceptEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_COLOROS_ADB_INTERCEPT, false)
     }
+    val forceRedirectEnabled = remember(revision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_FORCE_REDIRECT, false)
+    }
+    val bypassOemJumpConfirmEnabled = remember(revision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, false)
+    }
 
     var showInstallerDialog by remember { mutableStateOf(false) }
     var showUninstallerDialog by remember { mutableStateOf(false) }
@@ -223,6 +229,35 @@ fun InxLockerMiuixSettingsContent() {
                     )
                 },
             )
+        }
+
+        SmallTitle(text = stringResource(R.string.inxlocker_experimental_title))
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 12.dp)
+                .animateContentSize(),
+        ) {
+            Column {
+                MiuixSwitchWidget(
+                    title = stringResource(R.string.inxlocker_force_redirect_title),
+                    description = stringResource(R.string.inxlocker_force_redirect_desc),
+                    checked = forceRedirectEnabled,
+                    onCheckedChange = { newState ->
+                        PrefsProvider.putBoolean(PrefsProvider.KEY_FORCE_REDIRECT, newState)
+                    },
+                )
+
+                MiuixSwitchWidget(
+                    title = stringResource(R.string.inxlocker_bypass_oem_jump_confirm_title),
+                    description = stringResource(R.string.inxlocker_bypass_oem_jump_confirm_desc),
+                    checked = bypassOemJumpConfirmEnabled,
+                    onCheckedChange = { newState ->
+                        PrefsProvider.putBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, newState)
+                    },
+                )
+            }
         }
 
         SmallTitle(text = stringResource(R.string.inxlocker_instructions_title))

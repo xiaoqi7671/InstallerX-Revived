@@ -38,4 +38,9 @@
     <string name="inxlocker_module_description">Intercept app installation/uninstallation requests and hand them to InstallerX</string>
     <string name="inxlocker_bypass_coloros_adb_intercept_title">Bypass ColorOS ADB Intercept</string>
     <string name="inxlocker_bypass_coloros_adb_intercept_desc">Bypass Oplus/ColorOS redirection of adb install to default installer</string>
+    <string name="inxlocker_experimental_title">Experimental Features</string>
+    <string name="inxlocker_force_redirect_title">Force Redirect (Experimental)</string>
+    <string name="inxlocker_force_redirect_desc">Redirect to the selected installer even when the request explicitly targets another installer component; may affect system session confirmations or OEM install flows</string>
+    <string name="inxlocker_bypass_oem_jump_confirm_title">Skip OEM Jump Confirmation (Experimental)</string>
+    <string name="inxlocker_bypass_oem_jump_confirm_desc">Skip the OEM “allow app to open app” confirmation only for install/uninstall requests targeting the selected installer; other app jumps are unaffected</string>
 </resources>
