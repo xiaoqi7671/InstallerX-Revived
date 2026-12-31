@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Button
@@ -304,8 +303,6 @@ fun ForegroundQueueDialogShell(
 
             QueueDock(
                 expanded = multiExpanded,
-                selectedTotal = selectedTotal,
-                total = total,
                 singleMode = singleMode,
                 contentInset = contentInset,
                 onToggleExpanded = ::toggleMultiExpanded,
@@ -536,8 +533,6 @@ private fun QueueArrow(
 @Composable
 private fun QueueDock(
     expanded: Boolean,
-    selectedTotal: Int,
-    total: Int,
     singleMode: Boolean,
     contentInset: Dp,
     onToggleExpanded: () -> Unit,
@@ -581,7 +576,7 @@ private fun QueueDock(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PillCheckbox(selectedTotal = selectedTotal, total = total, expanded = expanded)
+                PillCheckbox(expanded = expanded)
                 Text(
                     text = stringResource(R.string.queue_multi_select),
                     style = MaterialTheme.typography.labelLarge,
@@ -628,21 +623,14 @@ private fun QueueDock(
 }
 
 /**
- * The pill's leading checkbox must always mirror the live selection:
- * empty = unchecked, partial = indeterminate, all = checked.
+ * The pill's leading checkbox mirrors the multi-select mode itself:
+ * collapsed = unchecked, expanded = checked.
  */
 @Composable
-private fun PillCheckbox(selectedTotal: Int, total: Int, expanded: Boolean) {
+private fun PillCheckbox(expanded: Boolean) {
     val scheme = MaterialTheme.colorScheme
-    val checked = total > 0 && selectedTotal == total
-    val indeterminate = selectedTotal > 0 && selectedTotal < total
-    val filled = checked || indeterminate
-    val boxColor = when {
-        filled -> scheme.primary
-        expanded -> scheme.surfaceContainerLowest
-        else -> Color.Transparent
-    }
-    val borderColor = if (filled) scheme.primary else scheme.outline
+    val boxColor = if (expanded) scheme.primary else Color.Transparent
+    val borderColor = if (expanded) scheme.primary else scheme.outline
     Box(
         modifier = Modifier
             .size(18.dp)
@@ -651,15 +639,9 @@ private fun PillCheckbox(selectedTotal: Int, total: Int, expanded: Boolean) {
             .border(1.5.dp, borderColor, RoundedCornerShape(4.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        when {
-            checked -> Icon(
+        if (expanded) {
+            Icon(
                 imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = scheme.onPrimary,
-            )
-            indeterminate -> Icon(
-                imageVector = Icons.Rounded.Remove,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 tint = scheme.onPrimary,
