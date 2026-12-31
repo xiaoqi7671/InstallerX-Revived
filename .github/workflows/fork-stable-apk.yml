@@ -84,7 +84,8 @@ jobs:
 
       - name: Verify release signature
         run: |
-          APK=$(find app/build/outputs/apk/stable/release -maxdepth 1 -type f -name "*.apk" | head -n 1)
+          APK_DIR=$(find app/build/outputs/apk -type d -ipath '*/stable/release' | head -n 1)
+          APK=$(find "$APK_DIR" -maxdepth 1 -type f -name "*.apk" | head -n 1)
           if [ -z "$APK" ]; then
             echo "::error::Stable Release APK not found"
             find app/build/outputs/apk -maxdepth 4 -type f || true
@@ -101,6 +102,11 @@ jobs:
             echo "::error::Stable APK was signed with the debug certificate instead of the fixed release key"
             exit 1
           fi
+          EXPECTED_CERT_SHA256="815b9adc46000a4becbc87e3113f2ca30f8962d4f49f6c5a0729522d60ae0cfe"
+          if ! echo "$CERTS" | grep -qi "certificate SHA-256 digest: ${EXPECTED_CERT_SHA256}"; then
+            echo "::error::Stable APK certificate does not match the expected release signing key"
+            exit 1
+          fi
 
       - name: Get commit short SHA
         id: commit_sha
@@ -110,7 +116,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: fork-stable-apk-${{ steps.commit_sha.outputs.SHORT_SHA }}
-          path: app/build/outputs/apk/stable/release/*.apk
+          path: app/build/outputs/apk/Stable/release/*.apk
           retention-days: 30
           archive: false
           if-no-files-found: error
