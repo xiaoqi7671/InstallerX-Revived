@@ -2,6 +2,11 @@ name: Fork Stable APK
 
 on:
   workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Release version / tag (e.g. 26.12)'
+        required: true
+        default: '26.12'
 
 concurrency:
   group: fork-stable-apk-${{ github.ref }}
@@ -74,7 +79,8 @@ jobs:
         env:
           GITHUB_ACTOR: xiaoqi7671
           GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
-        run: ./gradlew assembleStableRelease --no-configuration-cache --stacktrace
+          VERSION_TAG: ${{ inputs.version_tag }}
+        run: ./gradlew assembleStableRelease -PVERSION_NAME="$VERSION_TAG" --no-configuration-cache --stacktrace
 
       - name: Verify release signature
         run: |
