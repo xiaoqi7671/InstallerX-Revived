@@ -26,6 +26,7 @@ object PrefsProvider {
     const val KEY_BYPASS_COLOROS_ADB_INTERCEPT = "bypass_coloros_adb_intercept"
     const val KEY_FORCE_REDIRECT = "force_redirect_explicit_components"
     const val KEY_BYPASS_OEM_JUMP_CONFIRM = "bypass_oem_jump_confirm"
+    const val KEY_QUEUE_MULTI_SELECT = "queue_multi_select"
     const val KEY_SYSTEM_SERVER_BOOT_COUNT = "system_server_boot_count"
 
     private const val TAG = "PrefsProvider"

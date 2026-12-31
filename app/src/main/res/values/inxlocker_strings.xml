@@ -43,4 +43,6 @@
     <string name="inxlocker_force_redirect_desc">Redirect to the selected installer even when the request explicitly targets another installer component; may affect system session confirmations or OEM install flows</string>
     <string name="inxlocker_bypass_oem_jump_confirm_title">Skip OEM Jump Confirmation (Experimental)</string>
     <string name="inxlocker_bypass_oem_jump_confirm_desc">Skip the OEM “allow app to open app” confirmation only for install/uninstall requests targeting the selected installer; other app jumps are unaffected</string>
+    <string name="inxlocker_queue_multi_select_title">Batch Install/Uninstall Multi-Select (Experimental)</string>
+    <string name="inxlocker_queue_multi_select_desc">Show the floating multi-select and batch actions when multiple install or uninstall requests are queued</string>
 </resources>

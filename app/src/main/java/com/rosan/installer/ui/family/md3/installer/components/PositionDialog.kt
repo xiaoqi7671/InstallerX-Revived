@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.rosan.installer.ui.family.md3.installer.queue.ForegroundQueueDialogShell
+import com.rosan.installer.xposed.prefs.PrefsProvider
+import com.rosan.installer.xposed.ui.rememberXposedPrefsRevision
 import com.rosan.installer.ui.feature.queue.LocalForegroundQueue
 import com.rosan.installer.ui.util.WindowBlurEffect
 
@@ -75,7 +77,12 @@ fun PositionDialog(
     rightButton: @Composable (() -> Unit)? = null,
 ) {
     val queueHost = LocalForegroundQueue.current
+    val prefsRevision = rememberXposedPrefsRevision()
+    val queueMultiSelectEnabled = remember(prefsRevision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_QUEUE_MULTI_SELECT, true)
+    }
     val queueActive = queueEnabled &&
+        queueMultiSelectEnabled &&
         queueHost != null &&
         !queueHost.state.batchRunning &&
         queueHost.state.requests.size > 1

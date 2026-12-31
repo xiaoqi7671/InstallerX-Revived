@@ -103,6 +103,9 @@ fun InxLockerMiuixSettingsContent() {
     val bypassOemJumpConfirmEnabled = remember(revision) {
         PrefsProvider.getBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, false)
     }
+    val queueMultiSelectEnabled = remember(revision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_QUEUE_MULTI_SELECT, true)
+    }
 
     var showInstallerDialog by remember { mutableStateOf(false) }
     var showUninstallerDialog by remember { mutableStateOf(false) }
@@ -255,6 +258,15 @@ fun InxLockerMiuixSettingsContent() {
                     checked = bypassOemJumpConfirmEnabled,
                     onCheckedChange = { newState ->
                         PrefsProvider.putBoolean(PrefsProvider.KEY_BYPASS_OEM_JUMP_CONFIRM, newState)
+                    },
+                )
+
+                MiuixSwitchWidget(
+                    title = stringResource(R.string.inxlocker_queue_multi_select_title),
+                    description = stringResource(R.string.inxlocker_queue_multi_select_desc),
+                    checked = queueMultiSelectEnabled,
+                    onCheckedChange = { newState ->
+                        PrefsProvider.putBoolean(PrefsProvider.KEY_QUEUE_MULTI_SELECT, newState)
                     },
                 )
             }

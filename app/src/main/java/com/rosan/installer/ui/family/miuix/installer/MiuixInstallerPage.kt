@@ -40,6 +40,7 @@ import com.rosan.installer.domain.session.model.ConfirmationRequestType
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.ui.family.miuix.installer.components.rememberAppInfoState
+import com.rosan.installer.ui.family.miuix.installer.queue.ForegroundQueueMiuixShell
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.InstallChoiceContent
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.InstallCompletedContent
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.InstallConfirmContent
@@ -67,6 +68,7 @@ import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.rememberUnknownSourcePermissionActionVisible
+import com.rosan.installer.ui.feature.queue.LocalForegroundQueue
 import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixThemeController
 import com.rosan.installer.ui.miuix.widgets.DropdownItem
@@ -77,6 +79,8 @@ import com.rosan.installer.ui.theme.miuixSheetColorDark
 import com.rosan.installer.ui.theme.miuixSheetColorLight
 import com.rosan.installer.ui.util.WindowBlurEffect
 import com.rosan.installer.ui.util.getSupportTitle
+import com.rosan.installer.xposed.prefs.PrefsProvider
+import com.rosan.installer.xposed.ui.rememberXposedPrefsRevision
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.Icon
@@ -228,6 +232,23 @@ fun MiuixInstallerPage(
         }
     }
 
+    val queueHost = LocalForegroundQueue.current
+    val prefsRevision = rememberXposedPrefsRevision()
+    val queueMultiSelectEnabled = remember(prefsRevision) {
+        PrefsProvider.getBoolean(PrefsProvider.KEY_QUEUE_MULTI_SELECT, true)
+    }
+    val queueEligible = queueMultiSelectEnabled &&
+        queueHost?.let { host ->
+            !host.state.batchRunning && host.state.requests.size > 1
+        } == true &&
+        stage !is InstallerStage.InstallConfirm &&
+        stage !is InstallerStage.InstallingModule &&
+        stage !is InstallerStage.Ready
+    var queueMultiExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(queueEligible) {
+        if (!queueEligible) queueMultiExpanded = false
+    }
+
     val backToTypeChoice: () -> Unit = {
         // Clear the previous branch's selection before offering the other installation type.
         viewModel.dispatch(InstallerViewAction.SetApkSelection(false))
@@ -266,7 +287,13 @@ fun MiuixInstallerPage(
                     miuixSheetColorLight
                 },
                 startAction = {
-                    when (stage) {
+                    if (queueEligible && queueMultiExpanded) {
+                        AppMiuixBackButton(
+                            icon = AppMiuixIcons.Back,
+                            iconTint = MiuixTheme.colorScheme.onSurface,
+                            onClick = { queueMultiExpanded = false },
+                        )
+                    } else when (stage) {
                         is InstallerStage.Preparing,
                         is InstallerStage.InstallWaitingUnknownSource,
                         -> {
@@ -378,7 +405,9 @@ fun MiuixInstallerPage(
                     }
                 },
                 endAction = {
-                    when (stage) {
+                    if (queueEligible && queueMultiExpanded) {
+                        Spacer(Modifier.size(48.dp))
+                    } else when (stage) {
                         is InstallerStage.InstallPrepare -> {
                             if (!showSettings && !showPermissions) {
                                 IconButton(onClick = {
@@ -428,15 +457,23 @@ fun MiuixInstallerPage(
                         else -> {}
                     }
                 },
-                title = sheetTitle, // DYNAMIC TITLE
+                title = if (queueEligible && queueMultiExpanded) {
+                    stringResource(R.string.queue_multi_select)
+                } else {
+                    sheetTitle
+                }, // DYNAMIC TITLE
                 insideMargin = DpSize(16.dp, 16.dp),
-                allowDismiss = uiState.isDismissible,
+                allowDismiss = uiState.isDismissible && !(queueEligible && queueMultiExpanded),
                 onDismissFinished = {
                     val action = pendingDismissAction.value
                     pendingDismissAction.value = null
                     action?.invoke()
                 },
                 onDismissRequest = {
+                    if (queueEligible && queueMultiExpanded) {
+                        queueMultiExpanded = false
+                        return@WindowBottomSheet
+                    }
                     if (uiState.isDismissible) {
                         // If we are in the confirmation stage and the user taps outside or swipes back
                         if (stage is InstallerStage.InstallConfirm) {
@@ -482,9 +519,15 @@ fun MiuixInstallerPage(
                     WindowBlurEffect(useBlur = settings.useBlur, blurRadius = targetState)
                 }
 
-                // Using stage.javaClass instead of viewModel.state::class for stability
-                AnimatedContent(
-                    targetState = stage.javaClass,
+                ForegroundQueueMiuixShell(
+                    host = queueHost,
+                    enabled = queueEligible,
+                    multiExpanded = queueMultiExpanded,
+                    onMultiExpandedChange = { queueMultiExpanded = it },
+                ) {
+                    // Using stage.javaClass instead of viewModel.state::class for stability
+                    AnimatedContent(
+                        targetState = stage.javaClass,
                     label = "MiuixSheetContentAnimation",
                     transitionSpec = {
                         fadeIn(animationSpec = tween(durationMillis = 150)) togetherWith
@@ -755,6 +798,7 @@ fun MiuixInstallerPage(
                             LoadingContent(statusText = stringResource(R.string.loading))
                         }
                     }
+                }
                 }
             }
         }
