@@ -96,7 +96,7 @@ object OemJumpConfirmBypass {
      * Known signatures are (source: String, target: String[, ...]); some builds may pass an
      * Intent or ActivityInfo instead, so prefer those when present.
      */
-    fun extractMiuiTargetPackage(args: Array<Any?>): String? {
+    fun extractMiuiTargetPackage(args: List<Any?>): String? {
         args.firstNotNullOfOrNull { arg ->
             when (arg) {
                 is Intent -> arg.component?.packageName?.takeIf { it.isNotBlank() }
