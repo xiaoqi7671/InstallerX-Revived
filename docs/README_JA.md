@@ -15,6 +15,10 @@ InstallerX Revived は、モダンな Android パッケージインストーラ�
 
 制限の多い標準または OEM インストーラーを置き換え、より分かりやすい UI、幅広いパッケージ形式、設定可能なインストールプロファイル、Shizuku / Root / Dhizuku / システムインストーラーモードによる特権ワークフローを提供します。
 
+## AI Assistance Notice
+
+Parts of the code, documentation, or fixes in this project were produced with the assistance of AI models in Doubao Work and reviewed by the maintainer before being committed. AI-assisted content may contain errors, omissions, or incompatibilities with specific devices or OS versions. Review the code, back up your data, and test in a recoverable environment before use. You use this project at your own risk.
+
 ## ドキュメント
 
 完全なユーザーガイド、インストール手順、高度なオプション、システム統合の注意事項、FAQ は [ドキュメントサイト](https://wxxsfxyzm.github.io/InstallerX-Revived-Website/) で管理されています。

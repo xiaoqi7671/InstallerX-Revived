@@ -15,6 +15,10 @@ InstallerX Revived is a modern Android package installer and the community-maint
 
 It is designed to replace limited stock or OEM package installers with a cleaner interface, broader package support, configurable installation profiles, and privileged workflows through Shizuku, Root, Dhizuku, or the system package manager mode.
 
+## AI Assistance Notice
+
+Parts of the code, documentation, or fixes in this project were produced with the assistance of AI models in Doubao Work and reviewed by the maintainer before being committed. AI-assisted content may contain errors, omissions, or incompatibilities with specific devices or OS versions. Review the code, back up your data, and test in a recoverable environment before use. You use this project at your own risk.
+
 ## Documentation
 
 The full user guide, installation instructions, advanced options, system integration notes, and FAQ are maintained on the [documentation site](https://wxxsfxyzm.github.io/InstallerX-Revived-Website/).
